@@ -21,8 +21,9 @@ Never read or edit `Library/`, `Temp/`, `Logs/` or `obj/`. Package sources are i
 
 ## 2. Version and Editor
 
-`m_EditorVersion: 6000.3.9f1` is Unity 6.3. `6000.0` is 6.0, `2022.3` is 2022 LTS. Do not upgrade a
-project unless asked. Installed Editors on Windows are in `C:\Program Files\Unity\Hub\Editor\<version>`.
+`m_EditorVersion: 6000.3.x` is Unity 6.3. `6000.0` is 6.0, `2022.3` is 2022 LTS. Do not upgrade a
+project unless asked. Unity Hub keeps each installed Editor in its own
+`Hub/Editor/<version>` folder; the location can be changed in the Hub.
 
 `Temp/UnityLockfile` usually means the project is open in an Editor. Batch mode then fails; do not close
 the user's Editor.

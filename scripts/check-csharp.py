@@ -9,7 +9,7 @@ takes from "your game" live in tests/csharp-stubs/<skill>.cs.
 Needs a Unity Editor and a project that Unity has imported once with the packages the skills use
 (see docs/MAINTAINING.md). Compiles with Unity's own Roslyn, so it takes seconds, not minutes.
 
-  python scripts/check-csharp.py --editor "<.../Hub/Editor/6000.3.9f1/Editor>" --project <path>
+  python scripts/check-csharp.py --editor "<editor-folder>" --project <path>
 """
 
 from __future__ import annotations

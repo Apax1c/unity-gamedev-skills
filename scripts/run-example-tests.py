@@ -6,7 +6,7 @@ Assets/SkillExamples of a throwaway project, runs them in Play Mode with -batchm
 failures and deletes the folder again. Run check-csharp.py first: this script assumes the examples
 compile. Never point --project at a real game project.
 
-  python scripts/run-example-tests.py --editor "<.../Hub/Editor/6000.3.9f1/Editor>" --project <path>
+  python scripts/run-example-tests.py --editor "<editor-folder>" --project <path>
 """
 
 from __future__ import annotations

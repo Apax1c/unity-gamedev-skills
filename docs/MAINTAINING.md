@@ -40,16 +40,16 @@ Tests for the scripts (the artwork tests need Pillow):
 python -m unittest discover -s tests
 ```
 
-Compile every `csharp` block with Unity's compiler. This needs a throwaway project with the packages listed below. Do **not** use a real game:
+Compile every `csharp` block with Unity's compiler. This needs a throwaway project with the packages listed below. Do **not** use a real game. `<editor-folder>` is the `Editor` folder of an installed Unity version (the one that holds `Data/`), and `<throwaway-project>` is that project's root:
 
 ```shell
-python scripts/check-csharp.py --editor "C:\Program Files\Unity\Hub\Editor\6000.3.9f1\Editor" --project D:\tmp\UnityCheck
+python scripts/check-csharp.py --editor "<editor-folder>" --project "<throwaway-project>"
 ```
 
 Run the examples that contain `[Test]` or `[UnityTest]` in Play Mode, in the same project. Close it in the Editor first:
 
 ```shell
-python scripts/run-example-tests.py --editor "C:\Program Files\Unity\Hub\Editor\6000.3.9f1\Editor" --project D:\tmp\UnityCheck
+python scripts/run-example-tests.py --editor "<editor-folder>" --project "<throwaway-project>"
 ```
 
 Both scripts accept `--only <part of the path>`, for example `--only platformer`.
