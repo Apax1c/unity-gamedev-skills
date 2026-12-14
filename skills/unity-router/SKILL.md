@@ -1,0 +1,148 @@
+---
+name: unity-router
+description: >
+  Starting point for Unity game development: reads the project's Unity version, render pipeline, input
+  system and packages, then picks the few skills that fit. Use to make a Unity game, for a request that
+  spans several systems, or when unsure which gamedev skill applies. Not for a task that one skill
+  clearly owns: load that skill directly.
+---
+
+# Unity Router
+
+Read the project, pick the smallest set of skills, load them, work. This skill gives no Unity code.
+
+## When to use
+
+- "Make a game", a feature that touches several systems (inventory, boss fight, shop), a vague complaint
+  ("the game feels bad"), or a genre name.
+
+**When not to use:** one skill clearly owns the request ("my `OnTriggerEnter` never fires" is
+`unity-physics`). Do not run the router again on every turn, only when the task changes.
+
+## Workflow
+
+1. **Fingerprint the project** (below). Four facts decide which APIs are right: Unity version, render
+   pipeline, input handling, installed packages.
+2. **Find the owner** in the routing tables. One owner, plus helpers only for parts the request names.
+   Three skills are normal; more than four means the task should be split.
+3. **Load them.** By name with the Skill tool where it exists, otherwise read
+   `../<category>/<name>/SKILL.md` relative to this folder. Open a skill's `references/` only when its
+   text says so.
+4. **Say what you found and loaded** in one line: "Unity 6000.3, URP, Input System; loading `platformer`
+   and `unity-physics`."
+5. **Follow the project's conventions** over any example here: its folders, namespaces, assembly
+   definitions, naming, DI container, tween library and async style.
+
+## Fingerprint
+
+```powershell
+Get-Content ProjectSettings/ProjectVersion.txt -TotalCount 1
+Select-String -Path Packages/manifest.json -Pattern 'render-pipelines|inputsystem|cinemachine|addressables|visualeffectgraph|ai.navigation|localization|entities|netcode|test-framework'
+Select-String -Path ProjectSettings/ProjectSettings.asset -Pattern 'activeInputHandler|m_ActiveColorSpace|scriptingBackend' -Context 0,3
+Select-String -Path ProjectSettings/GraphicsSettings.asset, ProjectSettings/QualitySettings.asset -Pattern 'RenderPipeline'
+```
+
+| Fact | Consequence |
+|---|---|
+| 2022.3 or older | no `linearVelocity`, `Awaitable`, Build Profiles or Render Graph; see the skills' version notes |
+| 6000.0 to 6000.3 | the skills match; target is 6000.3 LTS |
+| 6000.4 and newer | the skills should apply; check an API in the installed version's docs before relying on it |
+| URP or HDRP package **and** an assigned pipeline asset | SRP shaders, `Volume` post-processing |
+| Pipeline package without an assigned asset | still Built-in; new URP materials show pink |
+| `activeInputHandler` 0 / 1 / 2 | old `Input` / Input System only / both. With 1, `Input.GetAxis` throws |
+
+More signals (2D or 3D, DOTS, networking, team libraries, reading an unfamiliar project) are in
+`references/project-detection.md`.
+
+## Routing: Unity systems
+
+| Request | Skill |
+|---|---|
+| scripts, lifecycle, asmdef, missing script, command-line compile and tests | `unity-csharp-scripting` |
+| input actions, `PlayerInput`, reading devices | `unity-input-system` |
+| rigidbodies, colliders, triggers, raycasts, 2D and 3D | `unity-physics` |
+| Animator, blend trees, IK, root motion | `unity-animation` |
+| data assets, event channels | `unity-scriptableobjects` |
+| tilemaps, rule tiles | `unity-tilemap-2d` |
+| NavMesh, agents | `unity-navmesh` |
+| particles, VFX Graph | `unity-vfx` |
+| loading and releasing content, remote content | `unity-addressables` |
+| player builds, CI, IL2CPP, stripping | `unity-build-pipeline` |
+| the build is too big | `unity-build-size` |
+
+## Routing: techniques
+
+| Request | Skill | Often with |
+|---|---|---|
+| enemy behaviour, state machines, steering, A*, perception | `game-ai` | `unity-navmesh` |
+| behavior trees, utility AI | `ai-behavior-trees-utility-ai` | `game-ai` |
+| follow, shake-safe, orbit and first-person cameras | `camera-systems` | `game-feel` |
+| juice, hit-stop, screen shake | `game-feel` | `unity-vfx`, `audio-design` |
+| buffering, rebinding, gamepad, touch | `input-systems` | `unity-input-system` |
+| jitter, tunnelling, floaty movement | `physics-tuning` | `unity-physics` |
+| low FPS, stutter, garbage, memory | `performance-optimization` | `unity-addressables` |
+| HLSL, dissolve, outline | `shader-programming` | `unity-vfx` |
+| HUD and menu design, scaling, safe area, focus | `game-ui-ux` | Unity's UI skills |
+| saves, migration, cloud conflicts | `save-systems` | `unity-scriptableobjects` |
+| branching dialogue, Ink, Yarn | `dialogue-systems` | `game-ui-ux` |
+| generated levels, noise, loot tables | `procedural-gen` | `unity-tilemap-2d` |
+| layouts, greybox, pacing | `level-design` | genre skill |
+| mix, adaptive music, variation | `audio-design` | `game-feel` |
+| sprites, textures, models, icons, import settings | `create-game-assets` | `unity-tilemap-2d` |
+
+## Routing: genres and process
+
+Genres: `platformer`, `fps-shooter`, `rpg`, `roguelike`, `card-game`, `puzzle`, `tower-defense`,
+`survival-crafting`, `visual-novel`. Load one genre as the plan, plus the Unity skill for the part being
+built now.
+
+Process: `prototype-fast` (is this fun?), `game-jam` (deadline), `game-docs` (only when docs were asked
+for or a GDD exists), `steam-publish`, `itch-publish`.
+
+## Who leads when two fit
+
+| Request | Leads | The other one |
+|---|---|---|
+| coyote time, jump buffer, variable jump | `platformer` | `input-systems` for generic buffering |
+| roguelike deckbuilder | `card-game` | `roguelike` for run structure |
+| dungeon algorithm | `procedural-gen` | `roguelike` for acceptance checks, seeds and sight |
+| inventory with stats and gear | `rpg` | `survival-crafting` for recipes, weight and spoilage |
+| trigger or collision does not fire | `unity-physics` | `physics-tuning` for jitter and tunnelling |
+| effect looks wrong | `unity-vfx` | `shader-programming` when the material is the cause |
+| build too big or slow to load | `unity-build-size` | `unity-addressables` when content must leave the build |
+
+## With Unity's own plugin and Editor connections
+
+Unity publishes an official agent plugin (skills with a `unity:` prefix), and projects may have an Editor
+connection (Unity's Pipeline package, an MCP server). If the session has them, split the work:
+
+- **Theirs:** driving the running Editor, and topics this pack leaves out: uGUI and UI Toolkit markup,
+  URP post-processing, Localization, In-App Purchases, ads, multiplayer and voice services, sprite
+  slicing and atlases, Web build tuning, migration to URP.
+- **Ours:** game systems, genre design, code patterns with tests, and the checks each skill ends with.
+
+Never install a plugin, package or server without asking. Without them, work through files, Editor scripts
+and batch mode, and say what could not be checked.
+
+## Gaps
+
+No skill here covers Netcode, DOTS/ECS, XR, Timeline, Steamworks or other store SDK calls in game code,
+analytics, or ads. Say so, use the official documentation for the installed version, and still apply the
+related skills (`save-systems`, `performance-optimization`).
+
+## Gotchas
+
+- **Loading everything that could help** fills the context and mixes advice. Start with the owner.
+- **A genre skill alone for a bug.** "My enemies get stuck" in a tower defense game is `game-ai` or
+  `unity-navmesh`, not `tower-defense`.
+- **Code for the wrong version or pipeline.** Most wrong answers about Unity come from skipping the
+  fingerprint.
+- **Adding a package to solve a small task.** Check what the project already has, then ask.
+- **Editing `.unity`, `.prefab` or `.asset` files as text while the Editor is open** → the Editor can
+  overwrite them, and a wrong `fileID` breaks references. Use an Editor script or the connection.
+
+## References
+
+- `references/project-detection.md`: read for an unfamiliar or unusual project, or before larger work.
+- `references/routing-table.md`: read when the tables above do not settle it: every skill with the words
+  and symptoms that select it, and worked examples.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Game Dev Router"
+  short_description: "Pick the right Unity skills for a game task"
+  default_prompt: "Use $unity-router to pick the skills for this Unity task, then do it."
