@@ -13,6 +13,7 @@ Each fact lives in one place, and everything else links to it. A tuning number l
 | Which files a feature touches, its data, events, persistence, deviations | `features/<slug>/implementation.md` |
 | Acceptance criteria and their proof, playtest steps, metrics to watch | `features/<slug>/testing.md` |
 | Unity version and packages, scene flow, event bus, save format, config conventions, perf budget | ARCHITECTURE (once that code exists) |
+| One shared system's purpose, extension points, events, configs, key files and limits, when it outgrows its ARCHITECTURE section | `systems/<slug>.md` next to ARCHITECTURE |
 | Decisions that matter beyond today | GDD §Decisions |
 | What changed when | GDD §Change log, and each feature doc's History line |
 

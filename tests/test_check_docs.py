@@ -156,8 +156,9 @@ class CheckDocsTest(unittest.TestCase):
         proc = subprocess.run([sys.executable, str(CHECKER), "--help"], capture_output=True, text=True,
                               encoding="utf-8", timeout=60)
         self.assertEqual(proc.returncode, 0)
-        for text in ("--json", "--strict", "--max-issues", "--old", "--gdd", "Exit codes",
-                     "broken-link", "feature-doc-missing", "gdd-no-index"):
+        for text in ("--json", "--strict", "--max-issues", "--old", "--gdd", "--project-root", "Exit codes",
+                     "broken-link", "feature-doc-missing", "gdd-no-index", "missing-code-path",
+                     "project-root-unknown"):
             self.assertIn(text, proc.stdout)
 
     # -- errors --------------------------------------------------------------
@@ -361,6 +362,73 @@ class CheckDocsTest(unittest.TestCase):
         _, data = self.report("--old", str(self.docs / "old-GDD.md"))
         self.assertEqual(data["errors"], [])
         self.assertIn("old-line-missing", self.codes(data, "warnings"))
+
+    # -- technical docs: file paths ------------------------------------------
+
+    def make_project(self, root: Path, *files: str) -> None:
+        """A Unity project root (Assets + ProjectSettings) holding the given files."""
+        (root / "ProjectSettings").mkdir(parents=True, exist_ok=True)
+        (root / "Assets").mkdir(parents=True, exist_ok=True)
+        self.write({rel: "// code\n" for rel in files}, root)
+
+    def test_tech_doc_names_missing_code_paths(self) -> None:
+        self.make_project(self.base, "Assets/Scripts/Save/SaveSystem.cs", "Assets/Scripts/Events/GameEvents.cs")
+        files = clean_docs()
+        files["ARCHITECTURE.md"] = ARCH + (
+            "\n- Save: `Assets/Scripts/Save/SaveSystem.cs` and `Assets/Scripts/Save/SaveSystem.cs:12`\n"
+            "- Events: `Assets/Scripts/Events/GameEvents.cs#L4-L9`, rules in `features/movement/design.md`\n"
+            "- Gone: `Assets/Scripts/Old/Spawner.cs` and `Assets/Scripts/Pool.cs:40`\n"
+            "- Not paths: `Game.Run`, `Assets/Scripts/`, `com.unity.inputsystem/1.7.0`, `features/<slug>/design.md`,"
+            " `Assets/Tests/*.cs`, `https://example.com/a.md`, `C:/Unity/Editor.exe`, `Assets/../x.cs`\n"
+            "- Root link: [pool](/Assets/Scripts/Pool2.cs)\n"
+            "```\n`Assets/Scripts/InFence.cs`\n```\n"
+        )
+        # Design notes are not technical docs: their paths are not checked.
+        files["features/movement/design.md"] = design("implemented") + "Tuned in `Assets/Scripts/DesignOnly.cs`.\n"
+        self.write(files)
+        code, data = self.report()
+        self.assertEqual(code, 1)
+        self.assertEqual(data["project_root"], self.base.resolve().as_posix())
+        self.assertEqual(set(self.codes(data, "errors")), {"missing-code-path"})
+        missing = [(e["file"], e["line"], e["message"]) for e in data["errors"]]
+        self.assertEqual(missing, [
+            ("ARCHITECTURE.md", 7, "names `Assets/Scripts/Old/Spawner.cs`, which is not in the project"),
+            ("ARCHITECTURE.md", 7, "names `Assets/Scripts/Pool.cs`, which is not in the project"),
+            ("ARCHITECTURE.md", 9, "names /Assets/Scripts/Pool2.cs, which is not in the project"),
+        ])
+        self.assertIn("absolute-link", self.codes(data, "warnings"))
+        self.assertNotIn("project-root-unknown", self.codes(data, "notes"))
+
+    def test_tech_docs_outside_the_project(self) -> None:
+        # Mode G with no GDD: a tech/ folder alone, in a wiki next to the project.
+        tech, game = self.base / "wiki" / "tech", self.base / "game"
+        self.write({"ARCHITECTURE.md": "# Architecture\n\nSaves in `Assets/Scripts/Save/SaveSystem.cs`.\n"}, tech)
+        self.make_project(game)
+        code, data = self.report("--strict", target=tech)  # no project root found: paths unchecked
+        self.assertEqual((code, data["errors"], data["warnings"]), (0, [], []))
+        self.assertEqual(self.codes(data, "notes"), ["project-root-unknown"])
+        self.assertIsNone(data["project_root"])
+        code, data = self.report("--project-root", str(game), target=tech)
+        self.assertEqual((code, self.codes(data, "errors")), (1, ["missing-code-path"]))
+        self.make_project(game, "Assets/Scripts/Save/SaveSystem.cs")
+        code, data = self.report("--strict", "--project-root", str(game), target=tech)
+        self.assertEqual((code, data["errors"], data["warnings"], data["notes"]), (0, [], [], []))
+        self.assertEqual(self.run_checker("--project-root", str(self.base / "nope"), target=tech).returncode, 2)
+
+    def test_system_note_template_paths_are_checked(self) -> None:
+        self.make_project(self.base)
+        tech = self.docs / "tech"
+        self.write({"ARCHITECTURE.md": "# Architecture\n\n- Save: see [save](systems/save.md).\n",
+                    "systems/save.md": template_block("system-note-template.md")}, tech)
+        code, data = self.report(target=tech)
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(e["message"] for e in data["errors"]), [
+            "names `Assets/Scripts/Save/SaveData.cs`, which is not in the project",
+            "names `Assets/Scripts/Save/SaveSystem.cs`, which is not in the project",
+        ])
+        self.make_project(self.base, "Assets/Scripts/Save/SaveSystem.cs", "Assets/Scripts/Save/SaveData.cs")
+        code, data = self.report("--strict", target=tech)
+        self.assertEqual((code, data["errors"], data["warnings"]), (0, [], []))
 
     # -- other docs folders and GDD names ------------------------------------
 

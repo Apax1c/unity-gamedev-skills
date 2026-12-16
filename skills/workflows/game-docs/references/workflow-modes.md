@@ -10,6 +10,7 @@ Steps for each mode in SKILL.md's workflow. Read only the section you need. "The
 - [Mode D: Sync after coding](#mode-d-sync-after-coding)
 - [Mode E: Migrate existing docs](#mode-e-migrate-existing-docs)
 - [Mode F: Record a decision](#mode-f-record-a-decision)
+- [Mode G: Sync technical docs](#mode-g-sync-technical-docs)
 
 ## Mode A: Draft the GDD
 
@@ -64,3 +65,18 @@ Log a decision when it will matter later: it picks between real alternatives, re
 - **GDD in this layout:** add a row to GDD §Decisions (decision row in `references/doc-rules.md`). Feature notes mention the ID in their History line; they don't copy the reasoning.
 - **GDD in another form:** add it to the GDD's own decisions or change-log section; if it has neither, append a short "Decisions" table at the end and say so in the handoff.
 - **No GDD:** add it where the project keeps decisions or notes (`docs/adr/`, `decisions.md`, `NOTES.md`). If there is no such place, create `docs/decisions.md` holding only the decision table and this row. Don't start a GDD; offer one in a line. The checker needs a GDD, so skip it here and reread the row instead.
+
+## Mode G: Sync technical docs
+
+Runs after code changed, when an orchestrator (such as a docs-keeper agent) or the user asks for docs to be synced. It works with or without a GDD and never starts one. Goal: someone opening the code tomorrow can trust the technical docs to name the right systems, events and files.
+
+1. **Take the change as input:** the `git diff` (or `git diff <base>...HEAD`) or the list of changed files you were given. Read the changed files in full, not only the diff lines: event names, subscribers and registration calls are often outside the hunk.
+2. **Find the technical docs:** `ARCHITECTURE.md` (in `docs/`, `docs/tech/` or the repo root), system notes in a `systems/` folder next to it, `docs/architecture/`, `docs/adr/`, and each feature's `implementation.md`. Keep their folder, file names, language and format; edit them in place.
+3. **Sort each change** as shared or local:
+   - **Shared** (code that two or more systems or features use): the event bus and its event list, spawning and pooling, the save format and save version, scene flow and loading, services (singletons, locators, DI installers), config conventions, assembly definitions, folder moves and renames, packages in `Packages/manifest.json`, the Unity version. These belong in `ARCHITECTURE.md`.
+   - **Local** (one feature's own code): with a GDD in this layout, update that feature's `implementation.md` (mode D, step 2). Without one, write nothing for it.
+4. **No technical docs yet:** create `ARCHITECTURE.md` from `references/architecture-template.md` only when shared code exists. Put it next to a GDD in this layout, so the template's links work; otherwise create `docs/tech/ARCHITECTURE.md` and drop the GDD link. Fill only the sections the code supports. When there is no shared code, write nothing and say so in the handoff ("no shared systems yet; no technical docs written").
+5. **Update only what the change touched:** the affected table rows, event list, file paths and the `**Updated:**` date. Don't regenerate a section or reword the user's text. A renamed or moved file is a path edit everywhere it is named; a removed system loses its section, its note and its row.
+6. **Split a system out when it outgrows a section:** past about 20 lines, or when other code plugs into it (interfaces, registration, events it raises for others), write `systems/<slug>.md` next to `ARCHITECTURE.md` from `references/system-note-template.md`. `ARCHITECTURE.md` keeps one line and a link; the detail lives only in the note.
+7. **Verify** with the checker on the technical docs folder. It also checks every repository path a technical doc names in backticks, against the project root it finds above the docs folder (a folder with `.git`, or with `Assets` and `ProjectSettings`); pass `--project-root` when the docs live elsewhere. Each `missing-code-path` error is a stale path: fix it from the code. A `NOTE project-root-unknown` means those paths were not checked.
+8. **Hand off** the docs changed (as links, or the diff for a small edit), or "nothing to update" with the reason: the change touched only local code, or only code the docs don't describe.

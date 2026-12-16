@@ -1,19 +1,24 @@
 ---
 name: game-docs
 description: >
-  Writes and maintains a game's design docs: a one-page GDD with a feature index and short feature
-  notes, kept true to the code by a link and status checker. Use for "draft a GDD", "spec out this
-  mechanic", or updating docs after a playtest or code change. Not for building a game when no
-  docs were asked for (`prototype-fast`, `game-jam`), READMEs or level layouts (`level-design`).
+  Writes and maintains a game's design docs and technical docs: a one-page GDD with a feature index
+  and short feature notes, plus ARCHITECTURE.md and system notes for shared Unity code (event bus,
+  spawning, save format, scene flow, services), kept true to the code by a link, status and file
+  path checker. Use for "draft a GDD", "spec out this mechanic", updating docs after a playtest,
+  or syncing docs after a code change, with or without a GDD. Not for building a game when no
+  docs were asked for (`prototype-fast`, `game-jam`), READMEs, API docs or level layouts
+  (`level-design`).
 ---
 
 # Game docs
 
-Keep a game's design written down in as few words as will stay true. The GDD is one page that says what the game is and maps its features; each feature's detail lives in its own short note; and every number in the docs matches the code. Docs nobody keeps current are worse than none, so write less, edit in place, and sync after every change.
+Keep a game's design and its shared code written down in as few words as will stay true. The GDD is one page that says what the game is and maps its features; each feature's detail lives in its own short note; and every number in the docs matches the code. Docs nobody keeps current are worse than none, so write less, edit in place, and sync after every change.
 
 ## When to use
 
 Run only when the user asked for game design docs, or when the project already has a GDD and a feature is being designed, changed, built or cut. A request to build a game or a feature is not a request for docs: let the Unity and genre skills build it (through `$unity-router`) and offer docs in one line at the end. Level layouts go to `$level-design`; READMEs, API docs and code comments are not this skill's job.
+
+One exception: **mode G (technical docs)** runs whenever an orchestrator (such as a docs-keeper agent) or the user asks to sync docs after code changed, even with no GDD. It touches only technical docs and never starts a GDD.
 
 ## Workflow
 
@@ -21,7 +26,7 @@ Run only when the user asked for game design docs, or when the project already h
    - Find the existing docs: `GDD.md`, `*design*`, `*spec*`, `docs/`, `design/`, a wiki folder, `specs/` (GitHub spec-kit) or `.kiro/specs/` (Kiro). Keep their folder, file names, language and format.
    - Read the conversation (a planning chat is your main source) and, when code exists, the repo and `git diff`/`git log`. Never ask what the repo or the chat already answers.
    - Sort the project into one of three cases. This decides everything below:
-     - **No GDD.** Only a request for a GDD starts one.
+     - **No GDD.** Only a request for a GDD starts one. Mode G still runs on technical docs.
      - **A GDD in this layout** (a feature index plus `features/<slug>/design.md`). Use the modes as written.
      - **A GDD in any other form** (one long file, a wiki page, spec-tool folders). **Edit it in place, in its own format.** Make the smallest edit, in the user's style. Don't add an index, folders or headers to it, and don't suggest restructuring unless the user asks (mode E).
 2. **Pick the mode** and read its section in [references/workflow-modes.md](references/workflow-modes.md):
@@ -34,14 +39,16 @@ Run only when the user asked for game design docs, or when the project already h
    | the docs to match code that was just written or changed | **D. Sync after coding** |
    | an existing GDD split into this layout (asked for explicitly) | **E. Migrate** |
    | a design decision recorded | **F. Record a decision** (also inside every other mode) |
+   | the technical docs synced after code changed (asked by an orchestrator or the user; GDD or not) | **G. Sync technical docs** |
 
 3. **Write.** Use the template for the doc you are creating and [references/doc-rules.md](references/doc-rules.md) for where each fact lives, decision rows and proof annotations. Change existing docs with small edits to the affected section; don't regenerate a whole doc, because the user's own wording is part of the design.
 4. **Verify.** Run the checker on the docs folder (paths are relative to this skill's folder; use `python` where `python3` doesn't exist):
    ```bash
    python3 scripts/check_docs.py <project>/docs
    python3 scripts/check_docs.py <project>/design --gdd game-design.md   # GDD under another name
+   python3 scripts/check_docs.py <wiki>/tech --project-root <project>    # docs outside the project
    ```
-   Exit 0: no errors. Exit 1: fix each `ERROR`, and each `WARNING` that is real; say why the others don't apply. Exit 2: wrong folder or `--gdd` name. A `NOTE gdd-no-index` means the GDD is not in this layout; that is fine, so leave its structure alone. Then reread every number you touched against its source (the code, the diff or the user's message).
+   Exit 0: no errors. Exit 1: fix each `ERROR`, and each `WARNING` that is real; say why the others don't apply. Exit 2: wrong folder, `--gdd` name or `--project-root`. In technical docs (`ARCHITECTURE.md`, `implementation.md`, anything under `tech/` or `systems/`) the checker also looks up every repository path named in backticks; `missing-code-path` means the file moved or is gone. A `NOTE gdd-no-index` means the GDD is not in this layout; that is fine, so leave its structure alone. Then reread every number you touched against its source (the code, the diff or the user's message).
 5. **Hand off** in a few lines: the docs created or changed (as links, or the diff for a small edit), the substance in 2 to 4 lines, the `[ASSUMPTION]`s and the questions that really matter, and decisions logged or statuses changed. Add a next step only if it isn't obvious. No to-dos or offers of more docs unless the user asked. Don't commit unless asked.
 
 ## What to write, and when
@@ -52,6 +59,7 @@ Run only when the user asked for game design docs, or when the project already h
 | A feature is designed | its `features/<slug>/design.md` |
 | A feature first gets code (status `in progress`) | its `implementation.md` and `testing.md`, short, written against the real code |
 | Code that several features share appears (save format, event bus, scene flow) | `ARCHITECTURE.md`. Until then, one line in the GDD summary names the Unity version and render pipeline |
+| One shared system outgrows its `ARCHITECTURE.md` section, or other code plugs into it | `systems/<slug>.md` next to `ARCHITECTURE.md` (mode G) |
 
 Write more only when the user asks for it. A plan for code that doesn't exist yet goes stale before the first scene works, so it is not written by default.
 
@@ -74,15 +82,19 @@ Write more only when the user asks for it. A plan for code that doesn't exist ye
 - **Two docs disagree on a number.** It was copied. Each fact has one home; everything else links to it.
 - **Feature docs beside a spec tool.** If the project uses spec-kit (`specs/NNN-name/spec.md`) or Kiro specs (`.kiro/specs/<name>/`), those are the feature docs. Link them from the GDD index instead of writing `features/` copies.
 - **Links break after a rename.** Slugs never change once created; rename the feature's title, not its folder.
+- **Mode G rewrote ARCHITECTURE.md.** A one-file change came back as a regenerated document, and the user's wording and unrelated sections changed with it. Edit the rows, events and paths the diff touched, and the date; nothing else.
+- **Technical docs written with no shared code.** A sync on a young project produced an ARCHITECTURE.md describing one MonoBehaviour. With no shared systems, write nothing and say so.
+- **A stale path in ARCHITECTURE.md.** A file was moved or renamed and the docs still name the old path. The checker's `missing-code-path` finds them; replace each with the path from the code.
 - **Content vanishes in a migration.** Mode E moves text close to verbatim and checks with `--old <copy> --max-issues 0`, so no reported line is hidden.
 
 ## Resources
 
-- [references/workflow-modes.md](references/workflow-modes.md): the steps for modes A to F. Read only the section for the chosen mode.
+- [references/workflow-modes.md](references/workflow-modes.md): the steps for modes A to G. Read only the section for the chosen mode.
 - [references/doc-rules.md](references/doc-rules.md): one fact, one home; what counts as a feature; decision rows; proof annotations; testing pitfalls; writing rules. Read before writing or syncing any doc.
 - [references/gdd-template.md](references/gdd-template.md): read when drafting a GDD (mode A) or migrating one (mode E).
 - [references/feature-templates.md](references/feature-templates.md): read when creating a feature's `design.md`, `implementation.md` or `testing.md`.
 - [references/architecture-template.md](references/architecture-template.md): read when shared code first needs an ARCHITECTURE.md.
+- [references/system-note-template.md](references/system-note-template.md): read when one shared system needs its own note (mode G, step 6).
 - `scripts/check_docs.py`: read-only checker (workflow step 4). `--help` lists its options and every issue code.
 
 ## Related skills

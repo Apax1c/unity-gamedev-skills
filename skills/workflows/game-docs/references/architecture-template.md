@@ -1,6 +1,6 @@
 # ARCHITECTURE template
 
-Copy into `ARCHITECTURE.md` next to the GDD once the code has structure that more than one feature depends on (a save format, an event bus, a scene flow), or when the user asks. Until then, the Unity version is one line in the GDD summary. If the GDD has another file name, change the `[GDD](GDD.md)` link to match. A feature's own modules, data and events go in its `implementation.md`, which links back here for the shared parts.
+Copy into `ARCHITECTURE.md` next to the GDD once the code has structure that more than one feature depends on (a save format, an event bus, a scene flow), or when the user asks. Until then, the Unity version is one line in the GDD summary. If the GDD has another file name, change the `[GDD](GDD.md)` link to match; with no GDD (mode G writes `docs/tech/ARCHITECTURE.md`), drop the link. A feature's own modules, data and events go in its `implementation.md`, which links back here for the shared parts. A shared system too big for its row or bullet gets a note in `systems/<slug>.md` (from the system note template) and keeps one line and a link here.
 
 **Describe the code as it is**: read the repo and use real paths and names. Leave out a section with nothing in it yet. Text in *italics* is guidance; don't copy it.
 

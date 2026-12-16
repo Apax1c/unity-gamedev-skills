@@ -187,6 +187,58 @@ class ValidatorTests(unittest.TestCase):
 
         self.assertTrue(any("'unity-gamedev' must set strict=false" in error for error in errors))
 
+    def write_agent(self, name: str, fields: str, body: str = "Do the fixture job.\n") -> None:
+        path = self.repo_root / "agents" / f"{name}.md"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f"---\nname: {name}\ndescription: A fixture agent.\n{fields}---\n\n{body}", encoding="utf-8")
+
+    def test_every_plugin_needs_the_skills_its_agents_load(self) -> None:
+        unity = self.write_skill("unity", "unity-a")
+        genre = self.write_skill("genres", "genre-b")
+        self.write_agent("coder", "disallowedTools: Agent\nmodel: inherit\neffort: high\n", "Load the `unity-a` skill.\n")
+        self.write_marketplace(
+            unity_gamedev=["./skills/unity/unity-a", "./skills/genres/genre-b"],
+            unity_gamedev_core=["./skills/unity/unity-a"],
+        )
+        self.assertEqual(validate_skills.validate_marketplace([unity, genre]), [])
+
+        self.write_agent("planner", "tools: Read, Skill\nmodel: sonnet\n", "Load the `genre-b` skill.\n")
+        errors = validate_skills.validate_marketplace([unity, genre])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("'unity-gamedev-core' ships ./agents/planner.md, which loads `genre-b`", errors[0])
+
+    def test_agents_key_in_marketplace_is_rejected(self) -> None:
+        unity = self.write_skill("unity", "unity-a")
+        manifest = self.repo_root / ".claude-plugin" / "marketplace.json"
+        manifest.parent.mkdir(exist_ok=True)
+        plugins = [
+            {"name": n, "source": "./", "strict": False, "skills": ["./skills/unity/unity-a"], "agents": []}
+            for n in ("unity-gamedev", "unity-gamedev-core")
+        ]
+        manifest.write_text(json.dumps({"plugins": plugins}), encoding="utf-8")
+        errors = validate_skills.validate_marketplace([unity])
+        self.assertEqual(len(errors), 2)
+        self.assertIn("lists 'agents', which Claude Code ignores here", errors[0])
+
+    def test_bad_agent_definitions_are_rejected(self) -> None:
+        unity = self.write_skill("unity", "unity-a")
+        self.write_agent("open", "permissionMode: acceptEdits\nmodel: gpt\neffort: huge\nfoo: 1\n", "Load the `missing-skill` skill.\n")
+        self.write_agent("spawner", "tools: Read, Agent\n")
+        self.write_agent("wrong-name", "disallowedTools: Agent\n")
+        (self.repo_root / "agents" / "wrong-name.md").rename(self.repo_root / "agents" / "renamed.md")
+
+        _, errors = validate_skills.agent_skills([unity])
+        text = "\n".join(errors)
+
+        self.assertIn("'permissionMode' is ignored for plugin agents", text)
+        self.assertIn("unknown frontmatter field 'foo'", text)
+        self.assertIn("unknown model 'gpt'", text)
+        self.assertIn("unknown effort 'huge'", text)
+        self.assertIn("agents/open.md: role agents must not start agents", text)
+        self.assertIn("agents/spawner.md: role agents must not start agents", text)
+        self.assertIn("names skill `missing-skill`", text)
+        self.assertIn("agents/renamed.md: name must be kebab-case and match the file name 'renamed'", text)
+
     def write_reference(self, skill: Path, name: str, text: str) -> Path:
         path = skill.parent / "references" / name
         path.parent.mkdir(exist_ok=True)

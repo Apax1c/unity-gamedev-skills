@@ -58,7 +58,8 @@ Contents: Unity systems · Techniques · Genres · Process · Worked examples
 |---|---|
 | `prototype-fast` | "prototype this", "is this fun", throwaway, one-hour test |
 | `game-jam` | Ludum Dare, GMTK, 48 hours, "what do we cut" |
-| `game-docs` | GDD, feature spec, update docs after a playtest |
+| `game-docs` | GDD, feature spec, update docs after a playtest, sync ARCHITECTURE.md or system notes after a code change |
+| `unity-project-map` | "map this project", project conventions, onboarding to a codebase, "is our CLAUDE.md still right", stale project skills |
 | `steam-publish` | SteamPipe, depot, `app_build.vdf`, review, Coming Soon |
 | `itch-publish` | itch.io, butler, channel, HTML5 page |
 
@@ -75,3 +76,4 @@ Contents: Unity systems · Techniques · Genres · Process · Worked examples
 | "enemy should flank and take cover" | `game-ai`, `unity-navmesh` |
 | "make a vampire-survivors-like" | `unity-csharp-scripting`, `performance-optimization` (pooling), `game-feel`; no genre skill fits exactly, say so |
 | "put a demo on Steam" | `steam-publish`, `unity-build-pipeline` |
+| "add a stealth enemy with vision cone, alert UI and sounds" (large) | the orchestration cycle: map, `unity-designer` with `game-ai`, implementers per system, review, docs |

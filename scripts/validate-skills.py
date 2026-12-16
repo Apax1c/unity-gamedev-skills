@@ -37,6 +37,19 @@ ALLOWED_FRONTMATTER = frozenset({"name", "description"})
 ALLOWED_SKILL_ENTRIES = frozenset({"SKILL.md", "agents", "assets", "references", "scripts"})
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROUTER = "unity-router"
+# Workflow skills the core plugin carries besides the router, Unity systems and techniques.
+CORE_EXTRA_SKILLS = frozenset({"unity-project-map", "game-docs"})
+
+# Plugin subagents (agents/*.md). Claude Code ignores the last set for plugin agents, so using them
+# would silently do nothing.
+AGENT_FIELDS = frozenset({
+    "name", "description", "tools", "disallowedTools", "model", "effort", "maxTurns", "skills", "memory",
+    "background", "isolation", "color",
+})
+AGENT_IGNORED_IN_PLUGINS = frozenset({"permissionMode", "hooks", "mcpServers", "initialPrompt"})
+AGENT_MODELS = frozenset({"inherit", "sonnet", "opus", "haiku", "fable"})
+AGENT_EFFORTS = frozenset({"low", "medium", "high", "xhigh", "max"})
+AGENT_SKILL_RE = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)*)` skill")
 
 # Directories the repository-wide Markdown walk must never enter: version-control
 # internals, vendored packages, build output, and the paths .gitignore keeps local.
@@ -310,6 +323,55 @@ def validate_markdown_links() -> list[str]:
     return errors
 
 
+def _tool_list(value: str) -> list[str]:
+    return [item.strip().strip("[]\"' ") for item in value.split(",") if item.strip().strip("[]\"' ")]
+
+
+def agent_skills(files: list[Path]) -> tuple[dict[str, set[str]], list[str]]:
+    """Check agents/*.md and return, for each agent file, the skills it tells the agent to load."""
+    skill_names = {path.parent.name for path in files}
+    folder = REPO_ROOT / "agents"
+    needs: dict[str, set[str]] = {}
+    errors: list[str] = []
+    if not folder.is_dir():
+        return needs, errors
+    for path in sorted(folder.glob("*.md")):
+        rel = _display(path)
+        text = path.read_text(encoding="utf-8")
+        fields, body_start = split_frontmatter(text)
+        if fields is None:
+            errors.append(f"{rel}: missing YAML frontmatter")
+            continue
+        for key in sorted(fields):
+            if key.startswith("__duplicate__"):
+                errors.append(f"{rel}: duplicate frontmatter field {key.removeprefix('__duplicate__')!r}")
+            elif key in AGENT_IGNORED_IN_PLUGINS:
+                errors.append(f"{rel}: {key!r} is ignored for plugin agents; remove it")
+            elif key not in AGENT_FIELDS:
+                errors.append(f"{rel}: unknown frontmatter field {key!r}")
+        name = fields.get("name", "")
+        if name != path.stem or not NAME_RE.match(name):
+            errors.append(f"{rel}: name must be kebab-case and match the file name {path.stem!r}")
+        description = fields.get("description", "")
+        if not description or len(description) > MAX_DESCRIPTION:
+            errors.append(f"{rel}: description must be 1-{MAX_DESCRIPTION} characters")
+        model = fields.get("model", "inherit")
+        if model not in AGENT_MODELS and not model.startswith("claude-"):
+            errors.append(f"{rel}: unknown model {model!r}")
+        if "effort" in fields and fields["effort"] not in AGENT_EFFORTS:
+            errors.append(f"{rel}: unknown effort {fields['effort']!r}")
+        tools = _tool_list(fields.get("tools", ""))
+        denied = _tool_list(fields.get("disallowedTools", ""))
+        if "Agent" in tools or ("tools" not in fields and "Agent" not in denied):
+            errors.append(f"{rel}: role agents must not start agents; drop Agent from tools or add it to disallowedTools")
+        body = "\n".join(text.splitlines()[body_start:])
+        wanted = set(AGENT_SKILL_RE.findall(body)) | set(_tool_list(fields.get("skills", "")))
+        for skill in sorted(wanted - skill_names):
+            errors.append(f"{rel}: names skill `{skill}`, which does not exist")
+        needs[f"./agents/{path.name}"] = wanted & skill_names
+    return needs, errors
+
+
 def validate_marketplace(files: list[Path]) -> list[str]:
     path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
     try:
@@ -317,11 +379,11 @@ def validate_marketplace(files: list[Path]) -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{_display(path)}: cannot load manifest: {exc}"]
 
-    errors: list[str] = []
     plugins = data.get("plugins")
     if not isinstance(plugins, list):
         return [f"{_display(path)}: 'plugins' must be a list"]
 
+    agent_needs, errors = agent_skills(files)
     by_name: dict[str, set[str]] = {}
     for plugin in plugins:
         plugin_name = plugin.get("name", "<unnamed>")
@@ -331,6 +393,11 @@ def validate_marketplace(files: list[Path]) -> list[str]:
         if len(skill_paths) != len(set(skill_paths)):
             errors.append(f"{_display(path)}: plugin {plugin_name!r} contains duplicate skill paths")
         by_name[plugin_name] = set(skill_paths)
+        if "agents" in plugin:
+            errors.append(
+                f"{_display(path)}: plugin {plugin_name!r} lists 'agents', which Claude Code ignores here; "
+                "every plugin gets all of agents/"
+            )
         for skill_path in skill_paths:
             target = (REPO_ROOT / skill_path).resolve()
             if not (target / "SKILL.md").is_file():
@@ -340,9 +407,10 @@ def validate_marketplace(files: list[Path]) -> list[str]:
         relative = [path.parent.relative_to(REPO_ROOT).as_posix() for path in files]
         return {f"./{p}" for p in relative if not categories or p.split("/")[1] in categories}
 
+    core = paths(ROUTER, "unity", "disciplines") | {p for p in paths() if p.rsplit("/", 1)[-1] in CORE_EXTRA_SKILLS}
     bundles = {
         "unity-gamedev": paths(),
-        "unity-gamedev-core": paths(ROUTER, "unity", "disciplines"),
+        "unity-gamedev-core": core,
     }
     for bundle, expected in bundles.items():
         listed = by_name.get(bundle, set())
@@ -351,6 +419,11 @@ def validate_marketplace(files: list[Path]) -> list[str]:
                 f"{_display(path)}: {bundle!r} bundle mismatch; "
                 f"missing={sorted(expected - listed)}, extra={sorted(listed - expected)}"
             )
+        # every plugin ships all of agents/, so each agent's skills must be in every plugin
+        names = {p.rsplit("/", 1)[-1] for p in expected}
+        for agent, needs in sorted(agent_needs.items()):
+            for skill in sorted(needs - names):
+                errors.append(f"{_display(path)}: {bundle!r} ships {agent}, which loads `{skill}`, a skill it does not have")
     return errors
 
 

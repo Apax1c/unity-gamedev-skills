@@ -9,12 +9,12 @@
   "plugins": [
     {
       "name": "unity-gamedev",
-      "description": "The full set: 40 Unity skills plus the router.",
+      "description": "The full set: 41 Unity skills, the router that plans large tasks, and five role agents (project mapper, designer, implementer, reviewer, docs keeper).",
       "source": "./",
       "strict": false,
       "category": "development",
       "license": "Apache-2.0",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "skills": [
         "./skills/disciplines/ai-behavior-trees-utility-ai",
         "./skills/disciplines/audio-design",
@@ -56,17 +56,18 @@
         "./skills/workflows/game-jam",
         "./skills/workflows/itch-publish",
         "./skills/workflows/prototype-fast",
-        "./skills/workflows/steam-publish"
+        "./skills/workflows/steam-publish",
+        "./skills/workflows/unity-project-map"
       ]
     },
     {
       "name": "unity-gamedev-core",
-      "description": "A smaller set without genres and publishing: Unity systems, techniques and the router.",
+      "description": "A smaller set without genres, jams and publishing: Unity systems, techniques, docs, the project map, the router and the five role agents.",
       "source": "./",
       "strict": false,
       "category": "development",
       "license": "Apache-2.0",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "skills": [
         "./skills/disciplines/ai-behavior-trees-utility-ai",
         "./skills/disciplines/audio-design",
@@ -94,7 +95,9 @@
         "./skills/unity/unity-physics",
         "./skills/unity/unity-scriptableobjects",
         "./skills/unity/unity-tilemap-2d",
-        "./skills/unity/unity-vfx"
+        "./skills/unity/unity-vfx",
+        "./skills/workflows/game-docs",
+        "./skills/workflows/unity-project-map"
       ]
     }
   ]

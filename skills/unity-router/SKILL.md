@@ -2,14 +2,17 @@
 name: unity-router
 description: >
   Starting point for Unity game development: reads the project's Unity version, render pipeline, input
-  system and packages, then picks the few skills that fit. Use to make a Unity game, for a request that
-  spans several systems, or when unsure which gamedev skill applies. Not for a task that one skill
-  clearly owns: load that skill directly.
+  system, packages and project map, then picks the few skills that fit. For a large task it directs the
+  work: plans it, shows the plan, then runs design, implementation, review and docs agents with a model
+  and effort chosen per step. Use to make a Unity game, for a feature or request that spans several
+  systems, when asked to plan or use agents, or when unsure which gamedev skill applies. Not for a task
+  that one skill clearly owns: load that skill directly.
 ---
 
 # Unity Router
 
-Read the project, pick the smallest set of skills, load them, work. This skill gives no Unity code.
+Read the project, pick the smallest set of skills, load them, work. For a large task, direct it: plan,
+delegate to agents, check. This skill gives no Unity code.
 
 ## When to use
 
@@ -31,7 +34,18 @@ Read the project, pick the smallest set of skills, load them, work. This skill g
 4. **Say what you found and loaded** in one line: "Unity 2022.3, URP, Input System; loading `platformer`
    and `unity-physics`."
 5. **Follow the project's conventions** over any example here: its folders, namespaces, assembly
-   definitions, naming, DI container, tween library and async style.
+   definitions, naming, DI container, tween library and async style. `.claude/unity-project-map.md`, when
+   it exists, lists them; read it before writing code.
+6. **Size the task** before starting work (details in `references/orchestration.md`):
+   - **small** (a bug, one script, a question): work here with the loaded skills;
+   - **medium** (one system or feature): write it here, then hand the diff to the `unity-reviewer` agent,
+     and to `unity-docs-keeper` if the project has docs;
+   - **large** (a new mechanic, several systems): make sure the project map is current, show a plan with
+     the agents, their model and effort and the checks, wait for a yes, then run it to the end: design and
+     searches in parallel, implementation steps one at a time, review, docs, report.
+
+   Pick the smaller size when unsure. Without agents (another tool than Claude Code), do the same steps
+   here, in the same order.
 
 ## Fingerprint
 
@@ -109,7 +123,9 @@ Genres: `platformer`, `fps-shooter`, `rpg`, `roguelike`, `card-game`, `puzzle`, 
 built now.
 
 Process: `prototype-fast` (is this fun?), `game-jam` (deadline), `game-docs` (only when docs were asked
-for or a GDD exists), `steam-publish`, `itch-publish`.
+for, a GDD exists, or code changed and technical docs need a sync), `unity-project-map` (map the
+project's patterns, or check `CLAUDE.md` and project skills against the code), `steam-publish`,
+`itch-publish`.
 
 ## Who leads when two fit
 
@@ -145,6 +161,12 @@ related skills (`save-systems`, `performance-optimization`).
 ## Gotchas
 
 - **Loading everything that could help** fills the context and mixes advice. Start with the owner.
+- **Agents for a small task.** Each agent starts cold and re-reads the project; a one-file fix becomes
+  slower and dearer. Size first.
+- **Two implementers at once** in one Unity project break each other's compile. Only reading runs in
+  parallel.
+- **A plan from a stale map.** The map says `EventBus.Invoke`, the code calls `Push`: run the map checker
+  before planning large work.
 - **A genre skill alone for a bug.** "My enemies get stuck" in a tower defense game is `game-ai` or
   `unity-navmesh`, not `tower-defense`.
 - **Code for the wrong version or pipeline.** Most wrong answers about Unity come from skipping the
@@ -158,3 +180,5 @@ related skills (`save-systems`, `performance-optimization`).
 - `references/project-detection.md`: read for an unfamiliar or unusual project, or before larger work.
 - `references/routing-table.md`: read when the tables above do not settle it: every skill with the words
   and symptoms that select it, and worked examples.
+- `references/orchestration.md`: read for medium and large tasks: sizing, the plan format, running agents,
+  model and effort per step, Unity rules for agents, failures and the final report.

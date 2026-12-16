@@ -1,6 +1,6 @@
 # Maintaining the pack
 
-Contents: Layout · Skill rules · Checks · Adding a skill · A new Unity version · Releasing
+Contents: Layout · Skill rules · Checks · Adding a skill · Agents · A new Unity version · Releasing
 
 ## Layout
 
@@ -9,7 +9,8 @@ skills/unity-router/          the router: picks skills from the project and the 
 skills/unity/                 Unity systems
 skills/disciplines/           techniques
 skills/genres/                genres
-skills/workflows/             process and publishing
+skills/workflows/             process, docs, the project map and publishing
+agents/                       role agents for Claude Code, started by the router for larger tasks
 scripts/                      checks for this repository
 tests/                        tests for the scripts; csharp-stubs/ stands in for third-party libraries
 .claude-plugin/marketplace.json   two plugins: full and core
@@ -69,9 +70,20 @@ How the scripts read the examples:
 
 1. Create `skills/<category>/<name>/SKILL.md`.
 2. Add a row to `skills/unity-router/SKILL.md` and to `skills/unity-router/references/routing-table.md`.
-3. Add the path to `.claude-plugin/marketplace.json`: to `unity-gamedev`, and for `unity` and `disciplines` also to `unity-gamedev-core`.
+3. Add the path to `.claude-plugin/marketplace.json`: to `unity-gamedev`, and for `unity` and `disciplines` also to `unity-gamedev-core`. Workflow skills the core plugin also needs are listed in `CORE_EXTRA_SKILLS` in `scripts/validate-skills.py`.
 4. Update the table and the skill count in `README.md`.
 5. Run all the checks, then try the skill on two or three real requests in a new session.
+
+## Agents
+
+`agents/<name>.md` is a Claude Code subagent: frontmatter, then the agent's instructions.
+
+- Fields: `name` (same as the file), `description`, and only what plugin agents support: `tools`, `disallowedTools`, `model`, `effort`, `maxTurns`, `skills`, `memory`, `background`, `isolation`, `color`. Claude Code ignores `permissionMode`, `hooks`, `mcpServers` and `initialPrompt` for plugin agents, and the validator rejects them.
+- No agent starts other agents: leave `Agent` out of `tools`, or put it in `disallowedTools`. Only the main session directs.
+- Tell the agent to load skills by name with the Skill tool ("Load the `game-docs` skill"), not through `skills:`. A plugin's skills carry the plugin's prefix, and the same agent ships in both plugins.
+- Every plugin gets all of `agents/`: an `agents` list in a marketplace entry is ignored. So every plugin must have each skill an agent names; the validator checks it.
+- Model and effort in the file are defaults. The table for choosing them per call lives only in `skills/unity-router/references/orchestration.md`; change it there.
+- Try a changed agent on a real task in a throwaway project, and read its transcript, before releasing.
 
 ## A new Unity version
 

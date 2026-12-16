@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 (2026-12-16)
+
+Large tasks can now be planned and delegated, and every project gets a checked map of its own patterns.
+
+- **The router directs large tasks.** It sizes each task: small work stays in the session; a feature in one system gets a review afterwards; a large task gets a plan with the agents, the model and effort for each step and the checks, and after a yes runs design, implementation one step at a time, review and docs, then reports what was and was not verified. Details in `skills/unity-router/references/orchestration.md`.
+- **Five role agents** (Claude Code only): `unity-project-mapper`, `unity-designer`, `unity-implementer`, `unity-reviewer`, `unity-docs-keeper`, in both plugins.
+- The core plugin now also has `game-docs` and `unity-project-map`, which its agents use.
+- **New skill `unity-project-map`:** writes `.claude/unity-project-map.md` from the code, with a `path:line` for every rule. `check_project_map.py` reports classes, members and paths in a map, a `CLAUDE.md` or a project's own skills that no longer exist in the code.
+- **`game-docs` keeps technical docs too:** mode G syncs `ARCHITECTURE.md` and system notes after a code change, with or without a GDD, and `check_docs.py` reports file paths in technical docs that do not exist (`missing-code-path`).
+- `validate-skills.py` checks the agents: fields Claude Code supports for plugin agents, model and effort values, no agent that starts agents, and that every plugin has the skills its agents load.
+- Not yet verified: the agents load in Claude Code, but the full cycle (plan, agents, review, docs) has not been run end to end on a real task, and it is not yet measured whether it beats one session.
+
 ## 1.1.0 (2026-12-14)
 
 The pack no longer targets one Unity release. It supports Unity 2022.3 LTS, Unity 6 and newer.

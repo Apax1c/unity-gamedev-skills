@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
-"""Check a game docs folder: a GDD with a feature index and features/<slug>/ folders.
+"""Check a game docs folder: a GDD with a feature index and features/<slug>/ folders,
+and technical docs (ARCHITECTURE.md, system notes).
 
 Each feature folder holds design.md, and implementation.md plus testing.md once
 the feature has code. The checker reads every Markdown file under DOCS_DIR and
 reports what is broken or out of step. It never writes anything, never opens
 the network and never runs other programs.
 
+Technical docs are ARCHITECTURE.md, implementation.md and every Markdown file
+under a folder named tech/ or systems/. In them, each repository file path
+named in backticks (`Assets/Scripts/Save/SaveSystem.cs`: it contains '/' and
+ends in a file extension) and each root link (/Assets/...) must exist in the
+project. The project root is the nearest folder at or above DOCS_DIR that holds
+.git, or Assets and ProjectSettings; pass --project-root when the docs live
+outside the project. A path is also accepted relative to DOCS_DIR or the doc.
+
 Errors (the docs are broken or contradict themselves):
   broken-link            a relative link or image points at a file that does not exist
   design-missing         a feature folder has no design.md
   design-no-status       design.md has no "**Status:** ..." in its header
   index-folder-missing   a GDD index row links a feature folder that does not exist
+  missing-code-path      a technical doc names a repository file (in backticks, or as a
+                         /root link) that does not exist in the project
   status-mismatch        the GDD index and design.md give a feature different statuses
 
 Warnings (worth a look, may be fine):
@@ -25,14 +36,17 @@ Notes (never change the exit code):
                          skipped (normal for a GDD that is not in this layout)
   feature-summary        status, criteria proven and open assumptions per feature
   old-all-found          every line of an --old file was found in the new docs
+  project-root-unknown   technical docs name file paths, but no project root was found
+                         above DOCS_DIR, so they were not checked (pass --project-root)
 
 The GDD is GDD.md in DOCS_DIR (any letter case) unless --gdd names another file.
-Folders starting with '.' and vendored folders (node_modules, addons, vendor,
-Library, Packages) are skipped. Anchors follow GitHub's heading slugs.
+A folder of technical docs alone needs no GDD. Folders starting with '.' and
+vendored folders (node_modules, addons, vendor, Library, Packages) are skipped.
+Anchors follow GitHub's heading slugs.
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage problem:
-DOCS_DIR or an --old/--gdd file is missing, or DOCS_DIR has no GDD and no
-features/ folder.
+DOCS_DIR, an --old/--gdd file or the --project-root folder is missing, or
+DOCS_DIR has no GDD, no features/ folder and no technical docs.
 """
 
 from __future__ import annotations
@@ -69,6 +83,16 @@ SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 HTML_ID_RE = re.compile(r"<a\s[^>]*\b(?:id|name)\s*=\s*[\"']([^\"']+)[\"']", re.I)
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+
+# Technical docs: these file names anywhere, and every Markdown file under these folders.
+TECH_DOC_NAMES = {"architecture.md", "implementation.md"}
+TECH_DIRS = {"tech", "systems"}
+CODE_SPAN_RE = re.compile(r"(`+)((?:(?!\1).)+?)\1")
+# A repository file path: folders separated by '/', ending in a name with a letter-led
+# extension. Placeholders (<slug>), globs, quotes and URLs never match.
+_SEG = r"[^\s/\\<>*?{}|\"'`$:()\[\]]+(?: [^\s/\\<>*?{}|\"'`$:()\[\]]+)*"
+CODE_PATH_RE = re.compile(rf"^/?(?:{_SEG}/)+{_SEG}\.[A-Za-z][A-Za-z0-9]*$")
+LINE_SUFFIX_RE = re.compile(r"(?::\d+(?:[-:]\d+)*|#L\d+(?:-L?\d+)?)$")  # Foo.cs:42, Foo.cs#L10-L20
 
 
 @dataclass
@@ -213,10 +237,12 @@ def is_regular_file(path: Path) -> bool:
 
 
 class Checker:
-    def __init__(self, root: Path, gdd_name: str | None, old: list[Path]) -> None:
+    def __init__(self, root: Path, gdd_name: str | None, old: list[Path], project_root: Path | None = None) -> None:
         self.root = Path(os.path.normpath(str(root.resolve())))
         self.gdd_name = gdd_name
         self.old = [Path(os.path.normpath(str(p.resolve()))) for p in old]
+        self.project_arg = Path(os.path.normpath(str(project_root.resolve()))) if project_root else None
+        self.project_root: Path | None = None
         self.issues: list[Issue] = []
         self.files_checked = 0
         self._text: dict[Path, str | None] = {}
@@ -302,6 +328,23 @@ class Checker:
                         found.append(path)
         return found
 
+    def is_tech_doc(self, path: Path) -> bool:
+        if path.name.lower() in TECH_DOC_NAMES:
+            return True
+        try:
+            folders = path.relative_to(self.root).parts[:-1]
+        except ValueError:
+            return False
+        # DOCS_DIR itself may be the tech/ folder.
+        return any(d.lower() in TECH_DIRS for d in (self.root.name, *folders))
+
+    def find_project_root(self) -> Path | None:
+        """Nearest folder at or above DOCS_DIR with .git, or with Assets and ProjectSettings."""
+        for folder in (self.root, *self.root.parents):
+            if (folder / ".git").exists() or ((folder / "Assets").is_dir() and (folder / "ProjectSettings").is_dir()):
+                return folder
+        return None
+
     # -- checks --------------------------------------------------------------
 
     def run(self) -> None:
@@ -310,6 +353,8 @@ class Checker:
         for old in self.old:
             if not old.is_file():
                 raise UsageProblem(f"--old {old}: file not found")
+        if self.project_arg is not None and not self.project_arg.is_dir():
+            raise UsageProblem(f"--project-root {self.project_arg}: not a folder")
 
         if self.gdd_name:
             gdd: Path | None = Path(os.path.normpath(str(self.root / self.gdd_name)))
@@ -318,18 +363,22 @@ class Checker:
         else:
             gdd = self.find_root_file("GDD.md")
         features_dir = self.root / "features"
-        if gdd is None and not features_dir.is_dir():
-            raise UsageProblem(
-                f"{self.root}: no GDD.md and no features/ folder; pass the docs folder, or name the GDD with --gdd")
-
         md_files = self.markdown_files()
+        tech_docs = [p for p in md_files if self.is_tech_doc(p)]
+        if gdd is None and not features_dir.is_dir() and not tech_docs:
+            raise UsageProblem(
+                f"{self.root}: no GDD.md and no features/ folder, and no technical docs (ARCHITECTURE.md, tech/);"
+                " pass the docs folder, or name the GDD with --gdd")
+        self.project_root = self.project_arg or self.find_project_root()
+
         for path in md_files:
             self.read(path)
         self.files_checked = len(md_files)
 
         self.check_links(md_files)
+        self.check_code_paths(tech_docs)
 
-        if gdd is None:
+        if gdd is None and features_dir.is_dir():
             self.warn("gdd-missing", self.root, None, "no GDD.md in the docs folder",
                       "Create the GDD from references/gdd-template.md, or pass its file name with --gdd.")
 
@@ -364,6 +413,9 @@ class Checker:
                     if file_part.startswith("/"):
                         self.warn("absolute-link", path, lineno, f"absolute link -> {target}",
                                   "Use a relative link (../GDD.md) so it works on GitHub, in editors and offline.")
+                        # GitHub resolves /path from the repository root; check it there too.
+                        if self.is_tech_doc(path) and CODE_PATH_RE.match(file_part):
+                            self.check_code_path(path, lineno, file_part, file_part)
                         continue
                     dest = path if not file_part else Path(os.path.normpath(str(path.parent / file_part)))
                     if not dest.exists():
@@ -376,6 +428,52 @@ class Checker:
                             self.warn("anchor-not-found", path, lineno, f"anchor not found -> {target}",
                                       "Match the heading's GitHub anchor: lower case, punctuation dropped,"
                                       " spaces as '-' (\"## 3. Feature index\" is #3-feature-index).")
+
+    def code_paths(self, line: str) -> list[str]:
+        """Repository file paths named in the line's code spans, line suffixes (:42, #L10) removed."""
+        found: list[str] = []
+        for m in CODE_SPAN_RE.finditer(line):
+            text = LINE_SUFFIX_RE.sub("", m.group(2).strip())
+            if CODE_PATH_RE.match(text) and not any(set(p) == {"."} for p in text.lstrip("/").split("/")):
+                if text not in found:
+                    found.append(text)
+        return found
+
+    def check_code_path(self, doc: Path, lineno: int, rel: str, shown: str) -> None:
+        if self.project_root is None:
+            return
+        rel = rel.lstrip("/")
+        # From the project root first; a docs-relative mention (features/combo/design.md) also counts.
+        for base in (self.project_root, self.root, doc.parent):
+            try:
+                if (base / rel).exists():
+                    return
+            except (OSError, ValueError):  # a name the file system can't hold
+                pass
+        self.error("missing-code-path", doc, lineno, f"names {shown}, which is not in the project",
+                   f"Find where the file went (git log --follow, or search the repo) and write its current path,"
+                   f" from the project root ({self.show(self.project_root)}), or remove the line if the file is gone.")
+
+    def check_code_paths(self, tech_docs: list[Path]) -> None:
+        unchecked = 0
+        for path in tech_docs:
+            text = self._text.get(path)
+            if text is None:
+                continue
+            lines = text.split("\n")
+            plain = outside_fences(lines)
+            for lineno, line in enumerate(lines, 1):
+                if not plain[lineno - 1]:
+                    continue
+                for rel in self.code_paths(line):
+                    if self.project_root is None:
+                        unchecked += 1
+                    else:
+                        self.check_code_path(path, lineno, rel, f"`{rel}`")
+        if unchecked:
+            self.note("project-root-unknown", self.root, None,
+                      f"{unchecked} file paths in technical docs were not checked: no folder with .git, or with"
+                      " Assets and ProjectSettings, at or above the docs folder. Pass --project-root to check them")
 
     def feature_folders(self, features_dir: Path) -> list[str]:
         if not features_dir.is_dir():
@@ -585,6 +683,7 @@ def render_json(checker: Checker, max_issues: int) -> str:
         "tool": TOOL,
         "schema": SCHEMA,
         "root": checker.root.as_posix(),
+        "project_root": checker.project_root.as_posix() if checker.project_root else None,
         "files_checked": checker.files_checked,
         "error_count": len(errors),
         "warning_count": len(warnings),
@@ -606,14 +705,20 @@ def build_parser() -> argparse.ArgumentParser:
             "  python scripts/check_docs.py docs\n"
             "  python scripts/check_docs.py design --gdd game-design.md\n"
             "  python scripts/check_docs.py docs --old ../scratch/old-GDD.md --max-issues 0\n"
+            "  python scripts/check_docs.py ../wiki/tech --project-root .\n"
             "  python scripts/check_docs.py docs --json --strict"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("docs_dir", metavar="DOCS_DIR", help="the docs folder that holds the GDD and features/")
+    parser.add_argument("docs_dir", metavar="DOCS_DIR",
+                        help="the docs folder that holds the GDD and features/, or technical docs alone")
     parser.add_argument("--gdd", metavar="FILE", help="GDD file name inside DOCS_DIR (default: GDD.md, any case)")
     parser.add_argument("--old", action="append", default=[], metavar="FILE",
                         help="pre-migration doc to compare against; repeat for several (keep them outside DOCS_DIR)")
+    parser.add_argument("--project-root", metavar="DIR",
+                        help="project the technical docs describe; file paths they name are checked from here"
+                             " (default: the nearest folder at or above DOCS_DIR with .git, or Assets and"
+                             " ProjectSettings)")
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of text")
     parser.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
     parser.add_argument("--max-issues", type=int, default=50, metavar="N",
@@ -633,7 +738,8 @@ def main(argv: list[str] | None = None) -> int:
     if not target.is_dir():
         print(f"{TOOL}: {target}: folder not found", file=sys.stderr)
         return 2
-    checker = Checker(target, args.gdd, [Path(p) for p in args.old])
+    checker = Checker(target, args.gdd, [Path(p) for p in args.old],
+                      Path(args.project_root) if args.project_root else None)
     try:
         checker.run()
     except UsageProblem as exc:
