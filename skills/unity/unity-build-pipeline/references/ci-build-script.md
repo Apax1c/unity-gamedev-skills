@@ -1,4 +1,4 @@
-# CI / headless build script (Unity 6.3 LTS)
+# CI / headless build script
 
 Depth for `unity-build-pipeline`: a reusable editor build script that takes command-line
 arguments, stamps a version, and returns a proper exit code. Verified against
@@ -113,6 +113,8 @@ Unity -batchmode -nographics \
   secrets to that step and protect any license files the flow creates.
 
 ### Building a saved Build Profile with no script
+
+Unity 6 and newer only.
 
 If the team keeps its platform setup in Build Profile assets, Unity can build one directly:
 

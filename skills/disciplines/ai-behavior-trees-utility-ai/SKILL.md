@@ -196,6 +196,6 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
 
 ## Version notes
 
-- Written for Unity 6.3 LTS; the runtime uses C# 9 and no packages.
+- The runtime uses C# 9 and no packages, so it works on Unity 2022 and newer.
 - The compensation factor comes from Dave Mark and Mike Lewis, "Building a Better Centaur: AI at
   Massive Scale", GDC 2015 AI Summit (https://www.gdcvault.com/play/1021848).

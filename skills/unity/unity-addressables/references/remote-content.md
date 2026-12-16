@@ -53,17 +53,17 @@ Addressables checks the remote catalog once during initialization. For a check t
 
 ```csharp
 using System.Collections.Generic;
-using UnityEngine;
+using System.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 public static class ContentUpdate
 {
     // Returns true when a new catalog was applied. Offline or on failure the game keeps the old one.
-    public static async Awaitable<bool> Apply()
+    public static async Task<bool> Apply()
     {
         AsyncOperationHandle<List<string>> check = Addressables.CheckForCatalogUpdates(false);
-        while (!check.IsDone) await Awaitable.NextFrameAsync();
+        while (!check.IsDone) await Task.Yield();
         bool found = check.Status == AsyncOperationStatus.Succeeded && check.Result.Count > 0;
         List<string> catalogs = found ? new List<string>(check.Result) : null;
         Addressables.Release(check);
@@ -71,7 +71,7 @@ public static class ContentUpdate
 
         // First argument: also delete cached bundles that no catalog uses any more.
         var update = Addressables.UpdateCatalogs(true, catalogs, false);
-        while (!update.IsDone) await Awaitable.NextFrameAsync();
+        while (!update.IsDone) await Task.Yield();
         bool ok = update.Status == AsyncOperationStatus.Succeeded;
         Addressables.Release(update);
         return ok;

@@ -195,7 +195,7 @@ public class Autosaver : MonoBehaviour
 ```
 
 For a large save, build the JSON on the main thread and move only the file write to a background
-thread (`await Awaitable.BackgroundThreadAsync()`). Read `persistentDataPath` first: it is
+thread (`await Task.Run(() => Write(path, json))`; the Web platform has no threads, write directly there). Read `persistentDataPath` first: it is
 main-thread only. In `OnApplicationPause` write synchronously.
 
 ### 5. Round-trip and corruption test (EditMode)
@@ -295,6 +295,5 @@ public class SaveFileTests
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with the Newtonsoft package 3.2. `Awaitable` needs Unity 2023.1+; on
-  2021 and 2022 use `Task.Run` for the file write.
+- Needs the Newtonsoft package (`com.unity.nuget.newtonsoft-json`, 3.x).
 - `File.Replace` needs the temp file on the same volume as the save.

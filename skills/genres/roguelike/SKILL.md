@@ -105,7 +105,7 @@ public sealed class TurnScheduler
 Grant energy in its own pass. Adding it inside the loop that returns the first ready actor
 starves everyone after it: with two speed-100 actors the first acts every time.
 
-Run the scheduler from a coroutine or an `Awaitable` loop: resolve every monster turn at once in data,
+Run the scheduler from a coroutine or an `async` loop: resolve every monster turn at once in data,
 then play the animations together. Waiting for each monster's walk animation makes a crowded floor
 unbearable.
 
@@ -149,6 +149,5 @@ unbearable.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Berlin Interpretation: https://www.roguebasin.com/index.php/Berlin_Interpretation (2008).
 - Symmetric shadowcasting: Albert Ford, 2020, https://www.albertford.com/shadowcasting/.

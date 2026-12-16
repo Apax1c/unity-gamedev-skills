@@ -193,7 +193,6 @@ gone and the output is missing. In multiplayer run it on the server only.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Minecraft hunger (20 points, starvation 1 HP per 4 s, difficulty floors 10/1/0 HP):
   https://minecraft.wiki/w/Food and https://minecraft.wiki/w/Damage. Day length 24,000
   ticks = 20 minutes: https://minecraft.wiki/w/Daylight_cycle.

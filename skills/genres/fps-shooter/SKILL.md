@@ -202,7 +202,6 @@ If the hitboxes themselves are triggers, pass `Collide` and leave zone layers ou
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Valorant Vandal damage (160/40/34, no falloff) and 9.75 rounds/s:
   https://playvalorant.com/en-us/news/dev/valorant-data-drop-phantom-vs-vandal and
   https://valohub.co/weapons/compare. Weapon numbers change with patches.

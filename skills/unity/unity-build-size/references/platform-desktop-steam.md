@@ -2,7 +2,7 @@
 
 Read this for Windows, macOS and Linux players: a zip with a size cap (game jams, itch.io
 downloads, email), the installed folder, or a Steam depot. The checker's default
-`--platform Standalone` is the right one. Checked against the Unity 6000.3 manual and the
+`--platform Standalone` is the right one. Checked against the Unity 6 manual and the
 Steamworks docs (2026-11).
 
 ## What is limited

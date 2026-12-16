@@ -215,4 +215,4 @@ the renderer out of the SRP Batcher: right for Built-in, wrong for many objects 
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with URP 17.3.
+- The shaders use URP's `Core.hlsl` and `Blit.hlsl`, which both Unity 2022 (URP 14) and Unity 6 (URP 17) have.

@@ -4,7 +4,7 @@ This is a modified, Unity-only derivative of awesome-gamedev-agent-skills
 (https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
 Changes made in 2026: skills, tests and documentation for other engines were removed;
 the remaining skills, their references, scripts and tests were rewritten or modified for
-Unity 6.3 LTS; new skills (unity-vfx, unity-addressables, unity-router) and new checking
+Unity 2022.3 and newer; new skills (unity-vfx, unity-addressables, unity-router) and new checking
 scripts were added. Files in this repository should be treated as modified from the original.
 
 The original NOTICE follows.

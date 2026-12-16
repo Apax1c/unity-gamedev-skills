@@ -33,7 +33,7 @@ and safer; player build commands and CI runners (`unity-build-pipeline`); readin
 4. **Replace direct references that cross groups.** A scene or prefab that still references an asset
    directly pulls a second copy into its own bundle or scene.
 5. **Test with the real bundles.** Set *Play Mode Script* to **Use Existing Build** after a content build.
-   The default, **Use Asset Database**, hides missing builds, duplicates and load time.
+   **Use Asset Database**, the default, hides missing builds, duplicates and load time.
 6. **Build content as part of the player build** (Pattern 4) and archive the content state file.
 7. **Verify** with the checks below.
 
@@ -62,7 +62,7 @@ and safer; player build commands and CI runners (`unity-build-pipeline`); readin
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
@@ -71,12 +71,16 @@ public sealed class AssetScope : IDisposable               // one per level, scr
     private readonly List<AsyncOperationHandle> _handles = new();
     private bool _disposed;
 
-    public async Awaitable<T> Load<T>(object key, CancellationToken ct = default) where T : class
+    public async Task<T> Load<T>(object key, CancellationToken ct = default) where T : class
     {
         if (_disposed) throw new ObjectDisposedException(nameof(AssetScope));
         AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(key);       // same key twice = one load, two counts
         _handles.Add(handle);
-        while (!handle.IsDone) await Awaitable.NextFrameAsync(ct);
+        while (!handle.IsDone)
+        {
+            await Task.Yield();                                       // next frame, on the main thread
+            ct.ThrowIfCancellationRequested();
+        }
         if (_disposed) throw new OperationCanceledException();        // closed while loading: do not use the result
         if (handle.Status != AsyncOperationStatus.Succeeded)
             throw new InvalidOperationException($"Could not load '{key}'", handle.OperationException);
@@ -122,6 +126,10 @@ public class EnemyWave : MonoBehaviour
 }
 ```
 
+These examples use `Task` so that they run on every Unity version, and poll `IsDone` because the handle's
+`.Task` does not work on the Web platform. If the project has UniTask, or supports only Unity 6 and newer,
+use `UniTask` or `Awaitable` (`Awaitable.NextFrameAsync(ct)`) instead: fewer allocations.
+
 Release the prefab only when all its instances are gone, or their textures turn black or pink.
 `Addressables.InstantiateAsync` ties one count to each instance, but then every instance must end with
 `Addressables.ReleaseInstance`; for anything spawned often, the pattern above is simpler and works with a
@@ -130,6 +138,7 @@ pool.
 ## Pattern 2: scenes
 
 ```csharp
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -140,12 +149,16 @@ public class LevelLoader : MonoBehaviour                    // lives in a bootst
 {
     private AsyncOperationHandle<SceneInstance> _current;
 
-    public async Awaitable Load(string address, System.Action<float> progress)
+    public async Task Load(string address, System.Action<float> progress)
     {
         if (_current.IsValid())                             // frees the old level before the new one needs memory
-            await Addressables.UnloadSceneAsync(_current).Task;
+        {
+            var unload = Addressables.UnloadSceneAsync(_current, false);
+            while (!unload.IsDone) await Task.Yield();
+            Addressables.Release(unload);
+        }
         _current = Addressables.LoadSceneAsync(address, LoadSceneMode.Additive);
-        while (!_current.IsDone) { progress?.Invoke(_current.PercentComplete); await Awaitable.NextFrameAsync(); }
+        while (!_current.IsDone) { progress?.Invoke(_current.PercentComplete); await Task.Yield(); }
         if (_current.Status != AsyncOperationStatus.Succeeded) throw _current.OperationException;
         SceneManager.SetActiveScene(_current.Result.Scene);
     }
@@ -159,16 +172,17 @@ belongs there.
 
 ```csharp
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 public static class ContentDownload
 {
-    public static async Awaitable<long> MissingBytes(string label)
+    public static async Task<long> MissingBytes(string label)
     {
         AsyncOperationHandle<long> size = Addressables.GetDownloadSizeAsync(label);
-        while (!size.IsDone) await Awaitable.NextFrameAsync();
+        while (!size.IsDone) await Task.Yield();
         bool ok = size.Status == AsyncOperationStatus.Succeeded;
         long bytes = ok ? size.Result : -1;                 // -1: unknown, probably offline
         Addressables.Release(size);
@@ -176,16 +190,17 @@ public static class ContentDownload
     }
 
     // Finished bundles stay in the cache, so a retry continues with the rest.
-    public static async Awaitable<bool> Download(string label, Action<float> progress, int attempts = 3)
+    public static async Task<bool> Download(string label, Action<float> progress, int attempts = 3)
     {
         for (int i = 0; i < attempts; i++)
         {
-            if (i > 0) await Awaitable.WaitForSecondsAsync(1 << i);
+            float resume = Time.realtimeSinceStartup + (i == 0 ? 0 : 1 << i);       // back off: 0, 2, 4 s
+            while (Time.realtimeSinceStartup < resume) await Task.Yield();          // Task.Delay stalls on Web
             AsyncOperationHandle handle = Addressables.DownloadDependenciesAsync(label);
             while (!handle.IsDone)
             {
                 progress?.Invoke(handle.GetDownloadStatus().Percent);       // bytes; PercentComplete counts operations
-                await Awaitable.NextFrameAsync();
+                await Task.Yield();
             }
             bool ok = handle.Status == AsyncOperationStatus.Succeeded;
             Addressables.Release(handle);                   // otherwise the bundles stay loaded in memory
@@ -286,6 +301,6 @@ with both, content is built twice. Bundles are per platform, so switch the build
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with Addressables 2.8 (`com.unity.addressables`). In 2.x, catalogs are binary
-  by default and *Use Existing Build* and *Use Asset Database* are the two Play Mode scripts.
+- The code compiles with Addressables 1.22 (usual on Unity 2022) and 2.x (Unity 6). Differences: 2.x writes
+  binary catalogs by default, 1.x writes JSON; 1.x also has a third Play Mode script, *Simulate Groups*.
 - Sources: [Addressables 2.8 manual](https://docs.unity3d.com/Packages/com.unity.addressables@2.8/manual/index.html).

@@ -203,6 +203,6 @@ Guard: You can't pass. #line:guard_001
 
 ## Version notes
 
-Written for Unity 6.3 LTS with Ink 1.2 (ink-unity-integration 2.0) and Yarn Spinner for Unity 3.3. Yarn
+Written for Ink 1.2 (ink-unity-integration 2.0) and Yarn Spinner for Unity 3.3. Yarn
 2.x used Dialogue Views instead of Presenters. The C# here is compiled against small stand-ins for the
 Ink API, not against the Ink package; check names against the installed version.

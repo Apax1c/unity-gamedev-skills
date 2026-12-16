@@ -95,6 +95,17 @@ public class PlatformerController : MonoBehaviour
 
     public bool Grounded { get; private set; }
 
+    public Vector2 Velocity                       // renamed in Unity 6; this compiles on both
+    {
+#if UNITY_6000_0_OR_NEWER
+        get => _body.linearVelocity;
+        private set => _body.linearVelocity = value;
+#else
+        get => _body.velocity;
+        private set => _body.velocity = value;
+#endif
+    }
+
     private void Awake()
     {
         _body = GetComponent<Rigidbody2D>();
@@ -144,8 +155,8 @@ public class PlatformerController : MonoBehaviour
         _vy = Mathf.Max(_vy - g * dt, -maxFall);
 
         float acceleration = runSpeed / timeToTopSpeed * (Grounded ? 1f : airControl);
-        float vx = Mathf.MoveTowards(_body.linearVelocity.x, _moveX * runSpeed, acceleration * dt);
-        _body.linearVelocity = new Vector2(vx, Mathf.Max(stepVelocity, -maxFall));
+        float vx = Mathf.MoveTowards(Velocity.x, _moveX * runSpeed, acceleration * dt);
+        Velocity = new Vector2(vx, Mathf.Max(stepVelocity, -maxFall));
     }
 
     // Slides the body past a corner that only clips its edge. Returns true under a real ceiling.
@@ -236,6 +247,5 @@ Run these as PlayMode tests; `references/feel-tuning.md` section 8 has the fixtu
 
 ## Version notes
 
-- Written for Unity 6.3 LTS. Before Unity 6, `linearVelocity` was `velocity`.
 - Celeste numbers come from `Source/Player/Player.cs` in https://github.com/NoelFB/Celeste (MIT).
 - Jump from height and time: Kyle Pittman, "Building a Better Jump", GDC 2016.

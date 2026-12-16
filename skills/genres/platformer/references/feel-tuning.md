@@ -92,7 +92,7 @@ The jump press that starts a drop must be consumed, or the character jumps inste
 
 Make the platform a **Kinematic** `Rigidbody2D` and move it with `MovePosition` in `FixedUpdate`. A
 controller that writes its own velocity ignores platform friction, so carry the rider explicitly: add
-the platform's velocity to the final `linearVelocity`, and keep it out of the stored run speed.
+the platform's velocity to the final `Velocity`, and keep it out of the stored run speed.
 
 ```csharp
 using UnityEngine;
@@ -238,7 +238,7 @@ public class PlatformerFeelTests
         yield return Ticks(ticksAfterLedge - 1);
         _player.PressJump();
         yield return Ticks(2);
-        Assert.AreEqual(ticksAfterLedge == 3, _body.linearVelocity.y > 1f);
+        Assert.AreEqual(ticksAfterLedge == 3, _player.Velocity.y > 1f);
     }
 
     [UnityTest]
@@ -246,7 +246,7 @@ public class PlatformerFeelTests
     {
         _player.PressJump();
         yield return Ticks(3);
-        while (_body.linearVelocity.y > -5f || _body.position.y > 1.6f) yield return new WaitForFixedUpdate();
+        while (_player.Velocity.y > -5f || _body.position.y > 1.6f) yield return new WaitForFixedUpdate();
         float start = 1f, apex = 0f;                       // resting height: ground top 0.5 + half a unit
         _player.PressJump();                               // still in the air, just above the ground
         _player.ReleaseJump();

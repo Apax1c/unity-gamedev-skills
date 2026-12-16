@@ -1,7 +1,7 @@
 ---
 name: unity-input-system
 description: >
-  Wires Unity 6.3 LTS player input with the Input System package: .inputactions assets, action
+  Wires Unity player input with the Input System package: .inputactions assets, action
   maps, PlayerInput and control schemes. Use when input does nothing or fires under a menu,
   FindAction returns null, the old Input class throws, or Input.GetAxis code needs porting. Not
   for input buffering, remapping or deadzones (`input-systems`) or jump feel
@@ -10,9 +10,8 @@ description: >
 
 # Unity Input System
 
-Read input through the Input System package (`com.unity.inputsystem`; Unity 6.3 LTS projects
-use 1.20.x), which replaces the legacy `Input.GetAxis`/`Input.GetKey` Input Manager. Targets
-Unity 6.3 LTS (6000.3).
+Read input through the Input System package (`com.unity.inputsystem`), which replaces the legacy
+`Input.GetAxis`/`Input.GetKey` Input Manager.
 
 ## When to use
 
@@ -33,28 +32,30 @@ dead-zone design) → `input-systems`; moving the character once you have the ve
    The package receives nothing at `0`, and any leftover `Input.GetAxis` call throws at `1`.
    Grep `Assets/` for `Input.Get` before choosing `1`; changing the value restarts the Editor,
    so tell the user.
-2. **Reuse the project-wide actions.** New Unity 6 projects usually ship
+2. **Reuse the actions asset that exists.** Search for `*.inputactions`. New Unity 6 projects usually ship
    `Assets/InputSystem_Actions.inputactions`, assigned as project-wide actions, with a
    `Player` map (`Move`, `Look`, `Attack`, `Interact`, `Crouch`, `Jump`, `Previous`, `Next`,
-   `Sprint`) and a `UI` map. Add to it rather than creating a second asset.
+   `Sprint`) and a `UI` map. Add to it rather than creating a second asset. If there is none, ask the
+   user to create one (Assets > Create > Input Actions).
 3. **Edit the asset as JSON when the Editor is closed.** An `.inputactions` file is JSON:
    `maps[].actions[]` (`name`, `type`, `expectedControlType`) and `maps[].bindings[]`
    (`path` such as `<Keyboard>/space`, `action`, `groups` for control schemes, `isComposite`
    and `isPartOfComposite` for WASD). Give each new action and binding a fresh `id` GUID like
    the existing entries, keep the file valid JSON, and re-read it after writing.
 4. **Choose one way to read it:**
-   - **Project-wide actions in code**, `InputSystem.actions.FindAction("Player/Move")`: no
-     asset reference to wire and the actions start enabled. The default for new code.
+   - **The asset in a serialized `InputActionAsset` field**: works with every package version; you
+     `Enable()` and `Disable()` the maps. The default for new code.
+   - **`InputSystem.actions`** (project-wide actions, Input System 1.8 and newer): no reference to
+     wire and every map starts enabled. Use it where the project already does.
    - **`PlayerInput` component** when the project already uses it, or for local co-op
      (`PlayerInputManager` gives each joining device its own player).
-   - **An `InputActionReference` or a separate asset** when a tool or system needs its own
-     actions; you `Enable()` and `Disable()` them yourself.
+   - **An `InputActionReference`** when a component needs one action the designer picks.
 5. **Switch action maps for context** (gameplay vs menu) instead of guarding every handler.
 6. **Verify** with the checks below.
 
 ## Patterns
 
-### 1. Project-wide actions, polled
+### 1. Poll actions from an asset
 
 ```csharp
 using UnityEngine;
@@ -62,13 +63,17 @@ using UnityEngine.InputSystem;
 
 public class PlayerControls : MonoBehaviour
 {
+    [SerializeField] private InputActionAsset actions;   // the project's .inputactions asset
     private InputAction _move, _jump;
 
     private void Awake()
     {
-        _move = InputSystem.actions.FindAction("Player/Move");
-        _jump = InputSystem.actions.FindAction("Player/Jump");
+        _move = actions.FindAction("Player/Move", throwIfNotFound: true);
+        _jump = actions.FindAction("Player/Jump", throwIfNotFound: true);
     }
+
+    private void OnEnable()  => _move.actionMap.Enable();    // nothing is read from a disabled map
+    private void OnDisable() => _move.actionMap.Disable();
 
     private void Update()
     {
@@ -78,28 +83,37 @@ public class PlayerControls : MonoBehaviour
 }
 ```
 
+With project-wide actions, replace the field with `InputSystem.actions` and drop the `Enable` call.
+
 ### 2. Callbacks and map switching
 
+One component owns the maps. Others only subscribe:
+
 ```csharp
+using UnityEngine;
 using UnityEngine.InputSystem;
 
-private InputActionMap _player, _ui;
-
-private void Awake()
+public class InputModes : MonoBehaviour
 {
-    _player = InputSystem.actions.FindActionMap("Player");
-    _ui = InputSystem.actions.FindActionMap("UI");
+    [SerializeField] private InputActionAsset actions;
+    private InputActionMap _player, _ui;
+
+    private void Awake()
+    {
+        _player = actions.FindActionMap("Player", throwIfNotFound: true);
+        _ui = actions.FindActionMap("UI", throwIfNotFound: true);
+    }
+
+    private void Start() => CloseMenu();     // also corrects project-wide actions, which start all enabled
+
+    private void OnEnable()  => _player.FindAction("Attack").performed += OnAttack;
+    private void OnDisable() => _player.FindAction("Attack").performed -= OnAttack;
+
+    private void OnAttack(InputAction.CallbackContext ctx) { /* attack once per press */ }
+
+    public void OpenMenu()  { _player.Disable(); _ui.Enable(); }
+    public void CloseMenu() { _ui.Disable(); _player.Enable(); }
 }
-
-private void Start() => _ui.Disable();   // project-wide actions enable every map at startup
-
-private void OnEnable()  => _player.FindAction("Attack").performed += OnAttack;
-private void OnDisable() => _player.FindAction("Attack").performed -= OnAttack;
-
-private void OnAttack(InputAction.CallbackContext ctx) { /* attack once per press */ }
-
-public void OpenMenu()  { _player.Disable(); _ui.Enable(); }
-public void CloseMenu() { _ui.Disable(); _player.Enable(); }
 ```
 
 ### 3. `PlayerInput` with Send Messages
@@ -186,7 +200,7 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
 
 Last verified: 2026-11-30.
 
-- `com.unity.inputsystem` 1.20.1 (released 2026-10-05, minimum Unity 6000.0) is the latest
+- `com.unity.inputsystem` 1.20.1 (released 2026-10-05, minimum Unity 6000.0; 1.18.0 still supports Unity 2022.3) is the latest
   version in the Unity package registry (https://packages.unity.com/com.unity.inputsystem).
   The project-wide actions template, `activeInputHandler` values 0/1/2 and `InputTestFixture`
   were checked in the 1.20.1 package source and its `Documentation~` pages (Testing,

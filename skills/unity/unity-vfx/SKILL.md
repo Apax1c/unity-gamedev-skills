@@ -294,6 +294,6 @@ event per frame; for several hits in one frame connect the event directly to *In
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with URP and VFX Graph 17.3, which ships with the Editor version.
+- VFX Graph ships with the Editor: 14.x on Unity 2022, 17.x on Unity 6. The Particle System API is the same.
 - Platform and pipeline limits are from the
   [VFX Graph requirements page](https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.3/manual/System-Requirements.html).

@@ -1,7 +1,7 @@
 # Android (APK, AAB, Google Play)
 
 Read this when the target is an Android device or store. Pass `--platform Android` to the checker.
-Checked against the Unity 6000.3 manual and the Play Console help (2026-11).
+Checked against the Unity 6 manual and the Play Console help (2026-11).
 
 ## What is limited
 

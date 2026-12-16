@@ -1,7 +1,7 @@
 # iOS (App Store, TestFlight)
 
 Read this when the target is iPhone or iPad. Pass `--platform iPhone` to the checker (that is the
-`.meta` name for iOS). Checked against the Unity 6000.3 manual and Apple's docs (2026-11).
+`.meta` name for iOS). Checked against the Unity 6 manual and Apple's docs (2026-11).
 
 ## What is limited
 

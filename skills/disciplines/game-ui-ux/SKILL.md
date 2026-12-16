@@ -190,7 +190,7 @@ public class HealthBar : MonoBehaviour                    // HealthBar.cs
     private void Show(int current, int max)
     {
         fill.fillAmount = max > 0 ? (float)current / max : 0f;
-        label.SetText("{0}/{1}", current, max);           // no string allocation
+        label.SetText("{0}/{1}", (float)current, max);    // no string; the cast keeps the call unambiguous
     }
 }
 // WRONG: Update() { label.text = health.Current + "/" + health.Max; }  // garbage every frame
@@ -243,7 +243,8 @@ public class HealthBar : MonoBehaviour                    // HealthBar.cs
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with uGUI 2.0 (TextMeshPro is part of it).
+- TextMeshPro is the separate `com.unity.textmeshpro` package in Unity 2022 and part of uGUI in Unity 6.
+  The API is the same.
 - Text size and contrast: Xbox Accessibility Guidelines
   [101](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101)
   and [102](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/102).

@@ -1,7 +1,7 @@
 ---
 name: unity-tilemap-2d
 description: >
-  Unity 6.3 LTS 2D tilemaps: the Tile Palette, Tilemap Collider 2D with a Composite Collider, Rule
+  Unity 2D tilemaps: the Tile Palette, Tilemap Collider 2D with a Composite Collider, Rule
   Tiles and runtime SetTile. Use for painting or generating a tile level, seams between tile
   colliders, RuleTile not found, or hex and isometric grids. Not for level design
   (`level-design`), generation (`procedural-gen`) or movement (`unity-physics`).
@@ -9,14 +9,14 @@ description: >
 
 # Unity 2D Tilemap
 
-Author and script tile-based 2D levels in Unity 6.3 LTS (6000.3) with `Grid` and `Tilemap`,
+Author and script tile-based 2D levels with `Grid` and `Tilemap`,
 merged colliders and runtime painting, and check the result by reading the map back.
 
 > **Package note:** `Grid`, `Tilemap`, `Tile` and `TilemapCollider2D` are built in. The Tile
 > Palette window and default brush come from the 2D Tilemap Editor package
 > (`com.unity.2d.tilemap`, included in the 2D templates). Rule Tiles, Animated Tiles and the
 > extra brushes (Random, Line, GameObject, Group) are in **2D Tilemap Extras**
-> (`com.unity.2d.tilemap.extras`, the 6.0.x line for Unity 6.3).
+> (`com.unity.2d.tilemap.extras`; the Package Manager picks the line that fits the Editor).
 
 ## When to use
 
@@ -146,10 +146,10 @@ sub-assets.
 
 - **`RuleTile` type not found.** 2D Tilemap Extras is not installed or not resolved yet.
 - **A collider per tile is slow and catches characters on seams.** Merge through a
-  `CompositeCollider2D` with a static `Rigidbody2D` and Composite Operation = Merge.
-- **No "Used By Composite" checkbox, or an obsolete warning on `usedByComposite`.** Unity 6
-  replaced it with `Collider2D.compositeOperation`; `usedByComposite = true` becomes
-  `CompositeOperation.Merge`.
+  `CompositeCollider2D` with a static `Rigidbody2D` and Composite Operation = Merge (Unity 2022: tick Used By Composite).
+- **`usedByComposite` is obsolete, or `compositeOperation` does not exist.** Unity 2022 has the
+  Used By Composite checkbox and `usedByComposite = true`. Unity 6 replaced both with
+  `Collider2D.compositeOperation = Collider2D.CompositeOperation.Merge`.
 - **Small gaps remain after merging.** Raise the Tilemap Collider 2D's Extrusion Factor so
   neighbouring shapes fall within the composite's Vertex Distance.
 - **World and cell coordinates mixed up.** `SetTile`/`GetTile` take a `Vector3Int` cell.
@@ -172,10 +172,10 @@ sub-assets.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-11-30.
 
 - 2D Tilemap Extras 6.0.3 (2026-08-12) is the newest release of the 6.0.x line, which
-  targets Unity 6000.3; 4.1.x targets 6000.0, 9.0.x targets 6000.6 and 10.0.x targets
+  targets Unity 6000.3; 3.1.x targets 2022.3, 4.1.x targets 6000.0, 9.0.x targets 6000.6 and 10.0.x targets
   6000.7. Source: Unity package registry,
   https://packages.unity.com/com.unity.2d.tilemap.extras. Package manual:
   https://docs.unity3d.com/Packages/com.unity.2d.tilemap.extras@6.0/manual/index.html

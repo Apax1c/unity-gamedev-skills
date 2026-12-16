@@ -1,7 +1,7 @@
 ---
 name: unity-build-size
 description: >
-  Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed
+  Finds and shrinks what makes a Unity build too big: Build Report reading, uncompressed
   textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build
   or Steam depot is over a size limit or the download is too big. Not for frame rate
   (`performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store
@@ -11,8 +11,7 @@ description: >
 # Unity build size
 
 Bring a Unity player build under a size limit: measure the thing that is limited, fix the few
-assets and settings that dominate it, rebuild, and prove the result runs. Targets **Unity 6.3 LTS
-(6000.3)**; the scripts were exercised against glTFast 6.20.0 projects. Keep an existing project's
+assets and settings that dominate it, rebuild, and prove the result runs. The scripts were exercised against glTFast 6.20.0 projects. Keep an existing project's
 version from `ProjectSettings/ProjectVersion.txt`.
 
 Script paths below are relative to this skill's folder. Both scripts are read-only, standard-library
@@ -51,7 +50,7 @@ not the download size: always compare against the file you measured in step 1.
 
 When the Unity CLI is installed (`unity --version`), it can make the build and keep its log:
 `unity build . --profile "<Build Profile name>" --output <output path> --log-file build.log`, then run
-`build_report.py build.log`. Without it, use the Editor's Build Profiles window or the project's
+`build_report.py build.log`. Without it, use the Editor's Build Profiles window (Build Settings in Unity 2022) or the project's
 build script.
 
 ## 3. Find the causes in the project

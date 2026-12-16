@@ -30,7 +30,8 @@ offset), jitter of the body itself (`physics-tuning`), player movement (`unity-p
    Gotchas). Do not add or upgrade the package without asking.
 2. **Decide what the camera serves.** Platformer (lead the jump, see hazards), top-down (centre
    with dead zone), third-person (orbit plus collision), first-person (look only).
-3. **Use the Cinemachine 3 rig first**: `CinemachineCamera` plus Position Composer, Orbital
+3. **Use the installed Cinemachine first** (`Packages/manifest.json`; 3.x names here, 2.x names in the
+   reference table): `CinemachineCamera` plus Position Composer, Orbital
    Follow, Deoccluder or Confiner. Hand-roll only what the rig cannot do, or when the project
    has no Cinemachine.
 4. **When hand-rolling, smooth with `1 - exp(-rate * dt)`** or `SmoothDamp`, never a fixed
@@ -234,5 +235,6 @@ continuous shake and `CinemachineImpulseSource` plus `CinemachineImpulseListener
 
 ## Version notes
 
-- Written for Unity 6.3 LTS (6000.3) with Cinemachine 3.1.
-- The same C# without Cinemachine works on Unity 2021.3 and later.
+- Cinemachine 3 needs Unity 2022.3 or newer. Many Unity 2022 projects still use 2.x: keep it and take the
+  names from the table in `references/follow-and-framing.md`.
+- The C# without Cinemachine works on every version.

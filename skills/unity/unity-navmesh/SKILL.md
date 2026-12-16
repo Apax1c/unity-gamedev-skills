@@ -1,7 +1,7 @@
 ---
 name: unity-navmesh
 description: >
-  Unity 6.3 LTS pathfinding with the AI Navigation package: NavMeshSurface baking, NavMeshAgent,
+  Unity pathfinding with the AI Navigation package: NavMeshSurface baking, NavMeshAgent,
   NavMeshLink jumps and runtime rebakes. Use when a Unity enemy should chase or patrol, an agent
   will not move or warps, a path is partial, or the Bake tab is missing. Not for deciding when
   NPCs move (`game-ai`, `ai-behavior-trees-utility-ai`) or force-driven movement
@@ -10,12 +10,12 @@ description: >
 
 # Unity NavMesh (AI Navigation)
 
-Give NPCs pathfinding in Unity 6.3 LTS (6000.3) with the AI Navigation package 2.0: bake
+Give NPCs pathfinding with the AI Navigation package (1.1 on Unity 2022, 2.x on Unity 6): bake
 walkable surfaces, move agents around obstacles, and prove the mesh and paths exist by reading
 them back.
 
 > **Version trap:** the old built-in Navigation window (Object and Bake tabs, the "Navigation
-> Static" flag) is gone. Baking is component-based: a `NavMeshSurface`
+> Static" flag) is obsolete in Unity 2022 and gone with AI Navigation 2.x. Baking is component-based: a `NavMeshSurface`
 > (`Unity.AI.Navigation`, package `com.unity.ai.navigation`) holds the bake settings and the
 > baked data. The package's **Window > AI > Navigation** only edits agent types and areas.
 > The runtime API (`NavMeshAgent`, `NavMesh`, `NavMeshObstacle`) stays in `UnityEngine.AI`.

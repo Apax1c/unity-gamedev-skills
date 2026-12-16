@@ -180,4 +180,4 @@ public sealed class StuckDetector
 
 ## Version notes
 
-Written for Unity 6.3 LTS with AI Navigation 2.x.
+The C# needs no packages; the NavMesh parts use `UnityEngine.AI`, the same in Unity 2022 and Unity 6.

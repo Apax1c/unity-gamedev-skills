@@ -155,6 +155,5 @@ the real data.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Curve figures (1.15 holds, 1.25 walls) come from running the bundled checker on its `--help`
   example (the same spec the tests use), not from a shipped game.

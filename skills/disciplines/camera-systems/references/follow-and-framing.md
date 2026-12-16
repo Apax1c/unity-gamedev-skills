@@ -6,7 +6,7 @@ Contents:
 3. First-person look
 4. Multi-target framing and split-screen
 5. Cinematic blends
-6. Cinemachine 3 component table
+6. Cinemachine component table, 3.x and 2.x
 
 ## 1. Why `1 - exp(-rate*dt)`
 
@@ -83,9 +83,9 @@ On phones the aspect ratio varies widely, so test the clamp at 4:3 and 20:9.
 - Timeline drives cameras with a Cinemachine Track bound to the Brain.
 - Use a Cut blend for teleports and scene starts.
 
-## 6. Cinemachine 3 component table
+## 6. Cinemachine component table, 3.x and 2.x
 
-| Need | Cinemachine 3.x | 2.x name (do not use in 3.x) |
+| Need | Cinemachine 3.x | Cinemachine 2.x |
 |------|-----------------|------------------------------|
 | Camera | `CinemachineCamera` | `CinemachineVirtualCamera` |
 | 2D or screen-space follow | `CinemachinePositionComposer` | `CinemachineFramingTransposer` |
@@ -100,6 +100,9 @@ On phones the aspect ratio varies widely, so test the clamp at 4:3 and 20:9.
 | Bounds | `CinemachineConfiner2D`, `CinemachineConfiner3D` | `CinemachineConfiner` |
 | Noise shake | `CinemachineBasicMultiChannelPerlin` (`AmplitudeGain`) | same class, `m_AmplitudeGain` |
 | Group framing | `CinemachineTargetGroup` + `CinemachineGroupFraming` | `CinemachineTargetGroup` |
+
+In 2.x the namespace is `Cinemachine`, fields have an `m_` prefix (`m_Lens`, `m_Priority`), and body, aim and
+noise components are added in code with `vcam.AddCinemachineComponent<T>()`, not `AddComponent`.
 
 Upgrading a project from 2.x to 3.x changes scenes, prefabs and scripts. The package has an
 upgrader (Window menu or the Upgrade button on old components); do it as its own change after a

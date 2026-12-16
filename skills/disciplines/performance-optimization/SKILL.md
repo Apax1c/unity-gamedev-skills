@@ -30,7 +30,7 @@ loading and memory of remote content (`unity-addressables`), shader maths (`shad
 2. **Uncap before measuring on desktop**: `QualitySettings.vSyncCount = 0` and
    `Application.targetFrameRate = -1`. On phones the display caps you, so read CPU and GPU ms, not
    FPS.
-3. **Profile a Development build on the target device** (Build Profiles, Development Build and
+3. **Profile a Development build on the target device** (Build Profiles, or Build Settings in Unity 2022; Development Build and
    Autoconnect Profiler). The Editor adds its own cost; use it only to find allocations.
 4. **Split CPU from GPU.** Compare main-thread, render-thread and GPU time. The side closest to the
    frame time is the bottleneck. `Gfx.WaitForPresentOnGfxThread` high on the main thread means the
@@ -197,7 +197,11 @@ public class BulletPool : MonoBehaviour
 
     private static void ResetBody(Rigidbody b)                   // stale state is the usual pool bug
     {
-        b.linearVelocity = Vector3.zero;                         // Unity 2022 and older: velocity
+#if UNITY_6000_0_OR_NEWER
+        b.linearVelocity = Vector3.zero;
+#else
+        b.velocity = Vector3.zero;
+#endif
         b.angularVelocity = Vector3.zero;
         if (b.TryGetComponent(out TrailRenderer trail)) trail.Clear();
         b.gameObject.SetActive(false);
@@ -260,6 +264,5 @@ GPU side (GPU ms falls when you lower resolution)
 
 ## Version notes
 
-- Written for Unity 6.3 LTS; `ObjectPool` needs 2021.1+, `linearVelocity` needs Unity 6.
 - Mobile default frame rate:
   https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/application/targetframerate

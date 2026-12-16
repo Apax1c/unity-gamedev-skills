@@ -28,7 +28,7 @@ Read the project, pick the smallest set of skills, load them, work. This skill g
 3. **Load them.** By name with the Skill tool where it exists, otherwise read
    `../<category>/<name>/SKILL.md` relative to this folder. Open a skill's `references/` only when its
    text says so.
-4. **Say what you found and loaded** in one line: "Unity 6000.3, URP, Input System; loading `platformer`
+4. **Say what you found and loaded** in one line: "Unity 2022.3, URP, Input System; loading `platformer`
    and `unity-physics`."
 5. **Follow the project's conventions** over any example here: its folders, namespaces, assembly
    definitions, naming, DI container, tween library and async style.
@@ -44,12 +44,24 @@ Select-String -Path ProjectSettings/GraphicsSettings.asset, ProjectSettings/Qual
 
 | Fact | Consequence |
 |---|---|
-| 2022.3 or older | no `linearVelocity`, `Awaitable`, Build Profiles or Render Graph; see the skills' version notes |
-| 6000.0 to 6000.3 | the skills match; target is 6000.3 LTS |
-| 6000.4 and newer | the skills should apply; check an API in the installed version's docs before relying on it |
+| Unity version | the examples fit 2022.3, Unity 6 and newer. Write for the version you found, with the table below |
 | URP or HDRP package **and** an assigned pipeline asset | SRP shaders, `Volume` post-processing |
 | Pipeline package without an assigned asset | still Built-in; new URP materials show pink |
 | `activeInputHandler` 0 / 1 / 2 | old `Input` / Input System only / both. With 1, `Input.GetAxis` throws |
+
+| Job | Unity 2022 | Unity 6 and newer |
+|---|---|---|
+| rigidbody speed and damping | `velocity`, `drag`, `angularDrag` | `linearVelocity`, `linearDamping`, `angularDamping` |
+| 3D physics material | `PhysicMaterial` | `PhysicsMaterial` |
+| tilemap collider merge | `usedByComposite = true` | `compositeOperation = Merge` |
+| async waits | `Task`, coroutine, UniTask | the same, plus `Awaitable` |
+| custom URP pass | `Execute` with a `CommandBuffer` | Render Graph, `RecordRenderGraph` |
+| platform setups | Build Settings, a build script | Build Profiles |
+| find all of a type | `FindObjectsByType<T>(FindObjectsSortMode.None)` | the same up to 6.3; `FindObjectsByType<T>()` from 6.4 |
+| object identity at runtime | `GetInstanceID()` | the same up to 6.3; `GetEntityId()` from 6.4 |
+
+Use one column when the project has one version. Use `#if UNITY_6000_0_OR_NEWER` only in code shared by
+several versions. Versions older than 2022.3 are not covered: check each API in their documentation.
 
 More signals (2D or 3D, DOTS, networking, team libraries, reading an unfamiliar project) are in
 `references/project-detection.md`.

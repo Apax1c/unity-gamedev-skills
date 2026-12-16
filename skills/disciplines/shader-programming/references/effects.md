@@ -81,9 +81,10 @@ Shader "Game/Fullscreen Vignette"
 ```
 
 `Blit.hlsl` supplies `Vert`, `Varyings` and `_BlitTexture`. For vignette, bloom, colour grading and other
-standard effects use URP's Volume overrides instead; write your own only for what they lack. A custom
-`ScriptableRendererFeature` in Unity 6 must use the Render Graph API (`RecordRenderGraph`); tutorials with
-`Execute` and `cmd.Blit` are for older versions. In the Built-in pipeline use `OnRenderImage`.
+standard effects use URP's Volume overrides instead; write your own only for what they lack. The built-in
+**Full Screen Pass Renderer Feature** runs the shader without C# in Unity 2022 and Unity 6. A custom
+`ScriptableRendererFeature` differs: Unity 6 uses the Render Graph API (`RecordRenderGraph`), Unity 2022 uses
+`Execute` with a `CommandBuffer`. In the Built-in pipeline use `OnRenderImage`.
 
 ## 3. Shader Graph recipes
 

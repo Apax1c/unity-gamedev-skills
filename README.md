@@ -2,8 +2,8 @@
 
 Agent skills for Claude Code, Codex, Cursor and other AI coding agents, made **only for Unity**. The pack has **40** skills, plus a router that reads your project and picks the ones a task needs.
 
-- **Target:** Unity 6.3 LTS (6000.3) and C#. Where older versions differ, the skills say so.
-- **Checked examples:** every C# block compiles with Unity's own compiler, and the examples that come with tests run in a real Unity project.
+- **Versions:** Unity 2022.3 LTS, Unity 6 and newer. The examples are not tied to one release; the few APIs that differ are handled in the code or in the router's version table.
+- **Checked examples:** every C# block compiles with Unity's own compiler on Unity 6.1, 6.2, 6.3, 6.4 and 6.6, and the examples that come with tests pass on 6.3 and 6.6. For Unity 2022.3 the code was checked with the 2022 package versions, the 2022 `#if` branches and Unity's 2022.3 C# source, but not yet in a 2022.3 Editor.
 - **Works beside Unity's official plugin:** the `unity:*` skills cover the running Editor, UI markup, localization, purchases and multiplayer. This pack adds game systems, genres and tested code patterns.
 
 ## Install

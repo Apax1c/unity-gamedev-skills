@@ -21,7 +21,7 @@ Never read or edit `Library/`, `Temp/`, `Logs/` or `obj/`. Package sources are i
 
 ## 2. Version and Editor
 
-`m_EditorVersion: 6000.3.x` is Unity 6.3. `6000.0` is 6.0, `2022.3` is 2022 LTS. Do not upgrade a
+`m_EditorVersion: 6000.<minor>` is Unity 6.<minor>; `2022.3` is Unity 2022 LTS. Do not upgrade a
 project unless asked. Unity Hub keeps each installed Editor in its own
 `Hub/Editor/<version>` folder; the location can be changed in the Hub.
 
@@ -45,7 +45,7 @@ the user's Editor.
 - 2D: `com.unity.feature.2d` or `com.unity.2d.*` packages, `Rigidbody2D` in scripts, an orthographic main
   camera, a URP asset with a 2D Renderer. Many projects have both.
 - Platforms: `applicationIdentifier` entries, `AndroidMinSdkVersion`, folders `Assets/Plugins/Android` and
-  `iOS`, Build Profiles in `Assets/Settings/Build Profiles`. Mobile changes the advice on shaders,
+  `iOS`, Build Profiles in `Assets/Settings/Build Profiles` (Unity 6). Mobile changes the advice on shaders,
   particles, textures and touch targets.
 
 ## 6. Packages and libraries that change the advice

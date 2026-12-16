@@ -1,7 +1,7 @@
 ---
 name: unity-csharp-scripting
 description: >
-  Writes and fixes Unity 6.3 LTS C# gameplay scripts: MonoBehaviour lifecycle, serialization,
+  Writes and fixes Unity C# gameplay scripts: MonoBehaviour lifecycle, serialization,
   .meta/GUID discipline and command-line tests. Use for new or renamed .cs files, "Missing script"
   or a field missing from the Inspector. Not for physics (`unity-physics`), input
   (`unity-input-system`), data assets (`unity-scriptableobjects`) or builds
@@ -10,14 +10,14 @@ description: >
 
 # Unity C# Scripting (MonoBehaviour)
 
-Write correct gameplay scripts for Unity 6.3 LTS (6000.3), C# 9 on .NET Standard 2.1, keep the
+Write correct gameplay scripts in C# 9 on .NET Standard 2.1, keep the
 project's `.meta` files intact, and prove the result compiles and behaves without opening the
 Editor by hand.
 
 ## When to use
 
 - Authoring or fixing a `MonoBehaviour`: lifecycle callbacks, component references,
-  serialized fields, coroutines, `async` with `Awaitable`.
+  serialized fields, coroutines, `async`/`await`.
 - Creating, moving, renaming or deleting scripts and assets from the file system.
 - Compiling or testing a Unity project from a terminal or CI, for any Unity skill.
 - The project has `Assets/`, `ProjectSettings/` and `*.cs` files.
@@ -30,12 +30,12 @@ Animator parameters → `unity-animation`; building players → `unity-build-pip
 
 1. **Read the project's versions first.** `ProjectSettings/ProjectVersion.txt` gives the
    Editor version; `Packages/manifest.json` the packages; any `*.asmdef` files tell you which
-   assembly a new script lands in. Keep the project's version unless asked to upgrade. On
-   a Unity 6 Editor other than 6000.3, check any API you are unsure of in that version's docs:
+   assembly a new script lands in. Keep the project's version unless asked to upgrade.
+   Check any API you are unsure of in that version's docs. For Unity 6 and newer:
    grep `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/xrefmap.yml` for
    the member, then read its page under
    `https://docs.unity.com/en-us/engine/<major.minor>/script-reference/` (for example
-   `unityengine/rigidbody2d/addforce.md`). Before Unity 6, read
+   `unityengine/rigidbody2d/addforce.md`). For Unity 2022, read
    `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/<Class>.<Member>.html`
    instead. Package docs are in `Library/PackageCache/<package>@*/Documentation~/`.
 2. **Pick the callback by purpose.** `Awake` caches references to its own components;
@@ -99,7 +99,7 @@ private System.Collections.IEnumerator SpawnLoop()
 private void Spawn() { }
 ```
 
-For `async`/`await` with `Awaitable`, the full execution order and custom yield
+For `async`/`await` (`Task`, UniTask or `Awaitable`), the full execution order and custom yield
 instructions, read `references/lifecycle-and-coroutines.md`.
 
 ## Gotchas
@@ -119,13 +119,15 @@ instructions, read `references/lifecycle-and-coroutines.md`.
 - **Coroutines stop when the GameObject is deactivated.** `SetActive(false)` kills them;
   setting only the component's `enabled = false` does not. Restart in `OnEnable` if needed.
 - **An `async` method keeps running after its object is destroyed.** Pass
-  `destroyCancellationToken` to `Awaitable` waits (they then throw
-  `OperationCanceledException`), and await each `Awaitable` instance only once: they are
-  pooled.
-- **Obsolete warnings on `FindObjectOfType`/`FindObjectsOfType`.** Use `FindAnyObjectByType`
-  or `FindObjectsByType(FindObjectsSortMode.None)` on 6.3. From 6.4, `FindFirstObjectByType`
-  and the `FindObjectsSortMode` overload are obsolete too: use `FindAnyObjectByType` and
-  `FindObjectsByType<T>()`. All of them scan the scene; cache the result.
+  `destroyCancellationToken` to every wait (it then throws `OperationCanceledException`). In
+  Unity 6, await each `Awaitable` instance only once: they are pooled.
+- **Obsolete warnings on `FindObjectOfType`/`FindObjectsOfType`.** `FindAnyObjectByType<T>()`
+  works without warnings on every version from 2022. For lists,
+  `FindObjectsByType<T>(FindObjectsSortMode.None)` is right up to 6.3; 6.4 made that overload and
+  `FindFirstObjectByType` obsolete and added `FindObjectsByType<T>()`. All of them scan the scene;
+  cache the result, or let objects register themselves.
+- **`GetInstanceID` does not compile.** It is obsolete in 6.4 and an error from 6.5: use
+  `GetEntityId` (6.3 and newer). Never save either value.
 - **Repeated `GetComponent` in hot paths.** Cache stable references in `Awake`, and profile
   before treating an occasional lookup as the bottleneck.
 - **The first `Update` can run in the same frame as `Start`.** Guard fields that other objects
@@ -137,7 +139,7 @@ instructions, read `references/lifecycle-and-coroutines.md`.
   line: Unity CLI commands, batch-mode commands, test assembly files, log locations and how to
   read NUnit results.
 - Read `references/lifecycle-and-coroutines.md` when ordering matters across callbacks, or
-  for coroutine yield instructions, `CustomYieldInstruction` and the `Awaitable` equivalents
+  for coroutine yield instructions, `CustomYieldInstruction` and the `async` equivalents
   of coroutine waits.
 - `scripts/check_unity_project.py`: run it (step 5); treat it as a black box and use `--help`
   instead of reading the source.
@@ -150,7 +152,7 @@ instructions, read `references/lifecycle-and-coroutines.md`.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-12-14.
 
 - `FindObjectsOfType` is obsolete in 6.3; `FindFirstObjectByType` and
   `FindObjectsByType(FindObjectsSortMode)` become obsolete in 6.4. Source: Unity C# reference

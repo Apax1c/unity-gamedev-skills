@@ -212,5 +212,5 @@ public class PromptSwitcher : MonoBehaviour
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with Input System 1.18. The legacy Input Manager still works in Unity 6
+- The code uses the Input System package (1.7 and newer). The legacy Input Manager still works in Unity 6
   but is not recommended for new projects.

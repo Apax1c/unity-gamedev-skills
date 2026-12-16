@@ -157,7 +157,6 @@ for the story box.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS with TextMeshPro (part of uGUI 2.0).
 - inklecate exits 1 on compile errors; `-s` only prints story stats (no JSON, exit 0 even on
   errors) (inklecate/CommandLineTool.cs in https://github.com/inkle/ink, ink 1.2.1).
 - Yarn Spinner for Unity 3.3.2 is the latest release (2026-11-17,

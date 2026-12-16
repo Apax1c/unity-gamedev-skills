@@ -1,4 +1,4 @@
-# MonoBehaviour lifecycle & coroutines (Unity 6.3 LTS)
+# MonoBehaviour lifecycle & coroutines
 
 Depth for the `unity-csharp-scripting` skill: the full execution order and the coroutine
 patterns that don't fit in the main playbook. Verified against the Unity Manual
@@ -8,7 +8,7 @@ patterns that don't fit in the main playbook. Verified against the Unity Manual
 
 - Execution order
 - Coroutine yield instructions
-- `Awaitable` (async/await) instead of a coroutine
+- async/await instead of a coroutine
 - Custom yield instruction
 - Gotchas
 
@@ -56,22 +56,45 @@ private IEnumerator Waits()
 private IEnumerator FadeOut() { yield return new WaitForSeconds(0.5f); }
 ```
 
-## `Awaitable` (async/await) instead of a coroutine
+## async/await instead of a coroutine
 
-Unity 6 ships `UnityEngine.Awaitable`, an allocation-light awaitable for `async` methods.
-The coroutine waits map directly:
+`async` methods return values and work with `try`/`catch`, which coroutines cannot do. Three return types exist:
 
-| Coroutine | `Awaitable` |
-|-----------|-------------|
-| `yield return null` | `await Awaitable.NextFrameAsync()` |
-| `yield return new WaitForSeconds(t)` | `await Awaitable.WaitForSecondsAsync(t)` |
-| `yield return new WaitForFixedUpdate()` | `await Awaitable.FixedUpdateAsync()` |
-| `yield return new WaitForEndOfFrame()` | `await Awaitable.EndOfFrameAsync()` |
-| (no equivalent) | `await Awaitable.BackgroundThreadAsync()` / `MainThreadAsync()` |
+| Type | Available | Choose it when |
+|------|-----------|----------------|
+| `Task` | every Unity version | code must run on Unity 2022 and newer, or no other type fits |
+| `UniTask` | `com.cysharp.unitask` package | the project already has it |
+| `Awaitable` | built into Unity 6 and newer | the project supports only Unity 6+; it allocates less than `Task` |
+
+The waits map directly:
+
+| Coroutine | `Task`, every version | `Awaitable`, Unity 6+ |
+|-----------|-----------------------|-----------------------|
+| `yield return null` | `await Task.Yield()` | `await Awaitable.NextFrameAsync()` |
+| `yield return new WaitForSeconds(t)` | `await Wait.Seconds(t, ct)` (below) | `await Awaitable.WaitForSecondsAsync(t)` |
+| `yield return new WaitForFixedUpdate()` | keep a coroutine | `await Awaitable.FixedUpdateAsync()` |
+| `yield return new WaitForEndOfFrame()` | keep a coroutine | `await Awaitable.EndOfFrameAsync()` |
+| (no equivalent) | `await Task.Run(work)` | `await Awaitable.BackgroundThreadAsync()` / `MainThreadAsync()` |
 
 ```csharp
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
+
+public static class Wait
+{
+    // Scaled game time, like WaitForSeconds. Task.Delay ignores timeScale and stalls on the Web platform.
+    public static async Task Seconds(float seconds, CancellationToken ct)
+    {
+        float end = Time.time + seconds;
+        do
+        {
+            await Task.Yield();                     // resumes next frame on the main thread
+            ct.ThrowIfCancellationRequested();
+        } while (Time.time < end);
+    }
+}
 
 public class Blinker : MonoBehaviour
 {
@@ -79,13 +102,13 @@ public class Blinker : MonoBehaviour
 
     private async void Start()
     {
+        CancellationToken ct = destroyCancellationToken;      // read it while the object is alive
         try
         {
             while (true)
             {
                 target.enabled = !target.enabled;
-                // The token cancels the wait when this component is destroyed.
-                await Awaitable.WaitForSecondsAsync(0.5f, destroyCancellationToken);
+                await Wait.Seconds(0.5f, ct);                 // the token ends the wait on destroy
             }
         }
         catch (OperationCanceledException) { /* destroyed: stop quietly */ }
@@ -96,15 +119,14 @@ public class Blinker : MonoBehaviour
 Rules that differ from coroutines:
 
 - An async method is **not** stopped when its object is disabled or destroyed. Pass
-  `destroyCancellationToken` (read it before the object is destroyed) or check state after
-  each `await`.
+  `destroyCancellationToken` or check state after each `await`.
 - `Awaitable` instances are pooled: await each one **once**. To await a result twice, store
   the result, not the `Awaitable`.
-- After `BackgroundThreadAsync`, most Unity APIs are off-limits until you
-  `await Awaitable.MainThreadAsync()`. Background work does not stop when you exit Play mode;
-  use `Application.exitCancellationToken` for that.
-- Prefer `async Awaitable` over `async void` for methods you call yourself, so callers can
-  await them; reserve `async void` for Unity messages such as `Start`.
+- On a background thread (`Task.Run`, `BackgroundThreadAsync`) most Unity APIs are off-limits.
+  Background work does not stop when you exit Play mode; use `Application.exitCancellationToken`
+  for that. The Web platform has no C# threads.
+- Prefer `async Task` (or `Awaitable`) over `async void` for methods you call yourself, so callers
+  can await them; reserve `async void` for Unity messages such as `Start`, with a `try`/`catch`.
 
 ## Custom yield instruction
 

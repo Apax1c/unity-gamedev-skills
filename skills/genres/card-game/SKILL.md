@@ -300,7 +300,6 @@ public class BattleView : MonoBehaviour
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Slay the Spire Ironclad starter deck and 2-turn cycle time:
   https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Ironclad and
   https://sts2.untapped.gg/en/articles/core-deckbuilding-concepts-in-slay-the-spire

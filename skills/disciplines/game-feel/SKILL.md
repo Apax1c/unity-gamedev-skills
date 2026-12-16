@@ -267,7 +267,7 @@ shader property. A property block takes the renderer out of SRP Batcher batching
 
 ## Version notes
 
-- Written for Unity 6.3 LTS and Cinemachine 3.1. The C# needs no packages and works on 2021.3+.
+- The C# needs no packages and works on Unity 2022 and newer. Cinemachine 2 names the same field `m_AmplitudeGain`.
 - WCAG 2.2 success criterion 2.3.1, three flashes or below threshold
   (https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
 - Trauma-based shake follows Squirrel Eiserloh's GDC 2016 talk "Math for Game Programmers:

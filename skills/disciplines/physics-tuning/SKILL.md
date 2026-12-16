@@ -66,11 +66,29 @@ public class HeavyFallBody : MonoBehaviour
     {
         // Acceleration mode ignores mass and applies the fixed step for you.
         _body.AddForce(Physics.gravity * (gravityScale - 1f), ForceMode.Acceleration);
-        _body.linearVelocity = Vector3.ClampMagnitude(_body.linearVelocity, maxSpeed);
+        _body.SetVelocity(Vector3.ClampMagnitude(_body.GetVelocity(), maxSpeed));
     }
 }
 // WRONG: AddForce or transform.position in Update: the result depends on frame rate, and writing
 // the transform of an interpolated body makes it stutter.
+```
+
+`GetVelocity` and `SetVelocity` come from this helper. Skip it when the project supports one Unity version
+and use that version's property directly:
+
+```csharp
+using UnityEngine;
+
+public static class BodyVelocity        // Unity 6 renamed velocity to linearVelocity; this compiles on both
+{
+#if UNITY_6000_0_OR_NEWER
+    public static Vector3 GetVelocity(this Rigidbody body) => body.linearVelocity;
+    public static void SetVelocity(this Rigidbody body, Vector3 value) => body.linearVelocity = value;
+#else
+    public static Vector3 GetVelocity(this Rigidbody body) => body.velocity;
+    public static void SetVelocity(this Rigidbody body, Vector3 value) => body.velocity = value;
+#endif
+}
 ```
 
 ### 2. Choosing a collision detection mode
@@ -98,7 +116,7 @@ public static class Teleport
         body.position = position;               // not MovePosition: that moves through the space
         body.rotation = rotation;               // between and pushes what it meets
         if (body.isKinematic) return;
-        body.linearVelocity = Vector3.zero;
+        body.SetVelocity(Vector3.zero);
         body.angularVelocity = Vector3.zero;
     }
 }
@@ -133,7 +151,7 @@ public class TunnelTests
         var body = ball.AddComponent<Rigidbody>();
         body.useGravity = false;
         body.collisionDetectionMode = CollisionDetectionMode.Continuous;   // the mode the game uses
-        body.linearVelocity = Vector3.right * Speed;
+        body.AddForce(Vector3.right * Speed, ForceMode.VelocityChange);
 
         for (int i = 0; i < 50; i++) yield return new WaitForFixedUpdate();
 
@@ -183,7 +201,7 @@ public static class CollisionRules
 2. Move the player for 2 s with `Application.targetFrameRate` at 30 and then 144 and the same
    scripted input: the end positions must match closely. A large difference means simulation code
    uses the frame `deltaTime`.
-3. Grep for `AddForce`, `linearVelocity =`, `velocity =` and `MovePosition` in `Update` methods;
+3. Grep for `AddForce`, `SetVelocity`, `linearVelocity =`, `velocity =` and `MovePosition` in `Update` methods;
    move them to `FixedUpdate`.
 4. Ask the user to play capped at 30 and uncapped, throw the fastest object at the thinnest wall,
    stack ten crates and push them, and report jitter, pass-through or explosions, and whether motion
@@ -224,5 +242,5 @@ public static class CollisionRules
 
 ## Version notes
 
-- Written for Unity 6.3 LTS. Before Unity 6: `velocity`, `drag` and `angularDrag` instead of
-  `linearVelocity`, `linearDamping` and `angularDamping`.
+- Unity 6 renamed `velocity`, `drag` and `angularDrag` to `linearVelocity`, `linearDamping` and
+  `angularDamping`. Nothing else here depends on the version.

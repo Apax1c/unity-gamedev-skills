@@ -197,7 +197,7 @@ public class SfxPlayer : MonoBehaviour                    // SfxPlayer.cs
 ```
 
 Without code: an **Audio Random Container** asset (Shuffle, Avoid Repeating Last, volume and pitch
-randomization) assigned to `AudioSource.resource` (Unity 2023.2 and later).
+randomization) assigned to `AudioSource.resource` (Unity 6 and newer; on Unity 2022 use the script above).
 
 ### 4. Beat-synced events
 
@@ -267,6 +267,5 @@ moving visuals with it.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - Loudness targets: Sony ASWG-R001 (-24 ±2 LKFS home, -18 ±2 LKFS portable, true peak not above
   -1 dBTP), measured to ITU-R BS.1770.

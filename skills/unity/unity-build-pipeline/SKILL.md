@@ -1,7 +1,7 @@
 ---
 name: unity-build-pipeline
 description: >
-  Builds and ships Unity 6.3 LTS players: Build Profiles, IL2CPP vs Mono, managed stripping with
+  Builds and ships Unity players: Build Profiles, IL2CPP vs Mono, managed stripping with
   link.xml, scripted BuildPlayer, Addressables and CI or headless builds. Use when automating a
   Unity build or MissingMethodException appears only in the player. Not for a build that is too
   big (`unity-build-size`) or store uploads (`steam-publish`, `itch-publish`).
@@ -9,8 +9,8 @@ description: >
 
 # Unity Build Pipeline
 
-Configure, script, and automate Unity 6.3 LTS player builds: scenes, platform target, scripting
-backend, stripping, and headless/CI builds. Targets **Unity 6.3 LTS (6000.3)**.
+Configure, script, and automate Unity player builds: scenes, platform target, scripting
+backend, stripping, and headless/CI builds.
 
 ## When to use
 
@@ -27,9 +27,9 @@ or Web build that is too large (assets, compression, per-platform size settings)
 
 ## Core workflow
 
-1. **List the scenes to build** (File → Build Profiles → Scene List, or
+1. **List the scenes to build** (File → Build Profiles → Scene List, in Unity 2022 File → Build Settings, or
    `EditorBuildSettings.scenes`). Only listed, enabled scenes ship; scene 0 is the start scene.
-   A Build Profile asset can carry its own Scene List (Add Settings → Scene List); when it
+   In Unity 6 a Build Profile asset can carry its own Scene List (Add Settings → Scene List); when it
    does, that profile builds its list, not the global one.
 2. **Pick the platform target** and switch the active build target if needed
    (`BuildTarget` / `EditorUserBuildSettings`). In batch mode, pass `-buildTarget <name>` on
@@ -39,9 +39,9 @@ or Web build that is too large (assets, compression, per-platform size settings)
    needs the platform's C++ toolchain installed. (Forward note: Unity is developing a
    **CoreCLR** backend as a modern .NET runtime successor to Mono, but in the Unity 6.7 beta
    it is still *experimental*, desktop-only, and documented as not suitable for production —
-   so for 6.3 LTS the choice stays Mono vs IL2CPP.)
+   so the choice stays Mono vs IL2CPP.)
 4. **Tune size/perf:** set Managed Stripping Level (Disabled, Mono only → Minimal, the IL2CPP
-   default → Medium → High; Unity 6.3 marks Low for future deprecation, so skip it) and
+   default → Medium → High; Unity 6.3 and newer mark Low for future deprecation, so skip it) and
    protect reflection-only code with a `link.xml`. Set Quality Settings per platform.
 5. **Script the build** with `BuildPipeline.BuildPlayer(BuildPlayerOptions)` and **inspect the
    returned `BuildReport`** — a non-`Succeeded` result must fail your pipeline.
@@ -93,9 +93,12 @@ Unity -batchmode -quit -nographics \
   -logFile -
 ```
 
-### 3. Build a saved Build Profile
+### 3. Build a saved Build Profile (Unity 6 and newer)
+
+Unity 2022 has no Build Profiles: use pattern 1 with one method per platform.
 
 ```csharp
+#if UNITY_6000_0_OR_NEWER
 using UnityEditor;
 using UnityEditor.Build.Profile;
 using UnityEditor.Build.Reporting;
@@ -118,6 +121,7 @@ public static class ProfileBuild
             throw new System.Exception($"Build failed: {report.summary.totalErrors} errors");
     }
 }
+#endif
 ```
 
 ### 4. Protect stripped code with `link.xml`

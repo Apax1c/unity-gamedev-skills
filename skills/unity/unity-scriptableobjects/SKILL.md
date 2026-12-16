@@ -1,7 +1,7 @@
 ---
 name: unity-scriptableobjects
 description: >
-  Unity 6.3 LTS data and decoupling with ScriptableObjects: CreateAssetMenu config assets, shared
+  Unity data and decoupling with ScriptableObjects: CreateAssetMenu config assets, shared
   runtime variables, event channels and .asset files made from code. Use for replacing singletons,
   data-driven items or cards, or values that persist after leaving Play mode. Not for saving
   progress (`save-systems`).
@@ -9,7 +9,7 @@ description: >
 
 # Unity ScriptableObject Architecture
 
-Use `ScriptableObject` assets in Unity 6.3 LTS (6000.3) for shared data and for decoupling
+Use `ScriptableObject` assets for shared data and for decoupling
 systems: configuration, event channels and registries that live as project assets instead of
 scene singletons. An SO asset is a YAML file you can read and check without the Editor.
 
@@ -173,7 +173,7 @@ change is lost on the next reload.
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11.
 
 - Manual: "ScriptableObject" and "Enter Play mode with domain reload disabled"
   (https://docs.unity.com/en-us/engine/6000.3/manual), Scripting API `ScriptableObject`,

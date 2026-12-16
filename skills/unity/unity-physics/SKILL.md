@@ -1,7 +1,7 @@
 ---
 name: unity-physics
 description: >
-  Unity 6.3 LTS physics in 3D and 2D: Rigidbody and Rigidbody2D, forces and linearVelocity, the
+  Unity physics in 3D and 2D: Rigidbody and Rigidbody2D, forces and velocity (linearVelocity), the
   layer collision matrix and raycasts. Use when an object falls through the floor, OnTriggerEnter
   never fires, or a ground ray hits the player. Not for tunnelling, jitter and timestep
   tuning (`physics-tuning`), tilemap colliders (`unity-tilemap-2d`) or NavMesh (`unity-navmesh`).
@@ -9,7 +9,7 @@ description: >
 
 # Unity Physics (3D PhysX and 2D)
 
-Make objects move, collide and detect each other in Unity 6.3 LTS (6000.3). Unity has two
+Make objects move, collide and detect each other. Unity has two
 separate physics engines: 3D (`Rigidbody`, `Collider`, `Physics`) and 2D (`Rigidbody2D`,
 `Collider2D`, `Physics2D`). They never interact: a `Rigidbody2D` falls straight through a
 `BoxCollider`, and 3D callbacks never fire on 2D objects.
@@ -40,9 +40,9 @@ scene setup; this skill still owns the API and the code.
    `Physics.GetIgnoreLayerCollision`/`IgnoreLayerCollision` (2D: the `Physics2D` versions)
    rather than editing the hex.
 3. **Do physics in `FixedUpdate`.** Read input in `Update`, store intent, apply forces or set
-   `linearVelocity` or call `MovePosition` in `FixedUpdate`. Both engines step after
+   the velocity or call `MovePosition` in `FixedUpdate`. Both engines step after
    `FixedUpdate` by default.
-4. **Move bodies through the physics API, not the Transform.** `AddForce`, `linearVelocity`,
+4. **Move bodies through the physics API, not the Transform.** `AddForce`, the velocity,
    `MovePosition`. Writing `transform.position` on a dynamic body teleports it and skips
    collision resolution.
 5. **Pick collision vs trigger.** A solid collider blocks and calls `OnCollisionEnter`
@@ -73,13 +73,32 @@ public class Mover : MonoBehaviour
     private void FixedUpdate()
     {
         _rb.AddForce(_input * accel, ForceMode.Acceleration);     // mass-independent accel
-        Vector3 flat = new(_rb.linearVelocity.x, 0, _rb.linearVelocity.z);
+        Vector3 velocity = _rb.GetVelocity();                     // helper below
+        Vector3 flat = new(velocity.x, 0, velocity.z);
         if (flat.magnitude > maxSpeed)
         {
             flat = flat.normalized * maxSpeed;
-            _rb.linearVelocity = new Vector3(flat.x, _rb.linearVelocity.y, flat.z);
+            _rb.SetVelocity(new Vector3(flat.x, velocity.y, flat.z));
         }
     }
+}
+```
+
+Unity 6 renamed the velocity and damping properties. Code for one Unity version uses that version's name
+directly. Code that must compile on both (packages, shared libraries) goes through a small helper:
+
+```csharp
+using UnityEngine;
+
+public static class BodyVelocity        // Unity 6 renamed velocity to linearVelocity; this compiles on both
+{
+#if UNITY_6000_0_OR_NEWER
+    public static Vector3 GetVelocity(this Rigidbody body) => body.linearVelocity;
+    public static void SetVelocity(this Rigidbody body, Vector3 value) => body.linearVelocity = value;
+#else
+    public static Vector3 GetVelocity(this Rigidbody body) => body.velocity;
+    public static void SetVelocity(this Rigidbody body, Vector3 value) => body.velocity = value;
+#endif
 }
 ```
 
@@ -133,7 +152,7 @@ Pick the first path that is available and say which one you used.
   `ready`): run `unity recompile --project-path <project>` for compile errors, then read the
   state back instead of eyeballing it, for example
   `unity command script eval --code 'return Physics2D.GetIgnoreLayerCollision(LayerMask.NameToLayer("Player"), LayerMask.NameToLayer("Enemy"));'`
-  or a body's `bodyType`, `collisionDetectionMode` and `linearVelocity` after a few seconds of
+  or a body's `bodyType`, `collisionDetectionMode` and velocity after a few seconds of
   Play mode (`unity command editor.playmode start`). Commands change between CLI releases:
   find the current name with `unity command --query <word>` and its flags with `--help`.
 - **PlayMode test, with or without the CLI:** build the case in code (a floor, a falling
@@ -163,10 +182,11 @@ Pick the first path that is available and say which one you used.
 - **2D ground check is always true.** The ray starts inside the player's own collider and
   `queriesStartInColliders` returns it. Exclude the player's layer from the mask, or start the
   ray just below the collider.
-- **Obsolete warnings on `velocity`, `drag`, `angularDrag`.** Unity 6 renamed them
-  `linearVelocity`, `linearDamping`, `angularDamping` in both 3D and 2D (2D also has
-  `linearVelocityX`/`Y`). They still compile with warnings; `PhysicMaterial` →
-  `PhysicsMaterial` is a hard error.
+- **`linearVelocity` does not exist, or `velocity` is obsolete.** Unity 6 renamed `velocity`,
+  `drag` and `angularDrag` to `linearVelocity`, `linearDamping` and `angularDamping`, in 3D and
+  2D (2D also got `linearVelocityX`/`Y`). Unity 2022 has only the old names. Unity 6 still compiles
+  them with a warning, but the 3D `PhysicMaterial` → `PhysicsMaterial` is an error. Use the
+  names the project's version has, or `#if UNITY_6000_0_OR_NEWER`.
 - **Setting `transform.position` on a dynamic body.** It teleports and skips collision. If
   you do write the Transform, queries see the old position until the next step; call
   `Physics.SyncTransforms()` (2D: `Physics2D.SyncTransforms()`) once before a same-frame query.
@@ -204,11 +224,11 @@ Pick the first path that is available and say which one you used.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-11-30.
 
 - Unity 6 renames (3D and 2D `velocity`/`drag`/`angularDrag`, `Rigidbody2D.isKinematic`,
   the 2D `*NonAlloc` queries, `Physics2D.OverlapCollider` → `Overlap`) are obsolete warnings
-  with an API Updater path in 6.3; `PhysicMaterial` is an error. Source: Unity C# reference
+  with an API Updater path; `PhysicMaterial` is an error. Source: Unity C# reference
   source at tag 6000.3.29f1, `Modules/Physics/ScriptBindings/*.deprecated.cs` and
   `Modules/Physics2D/ScriptBindings/Physics2D.deprecated.cs`
   (https://github.com/Unity-Technologies/UnityCsReference/tree/6000.3.29f1).

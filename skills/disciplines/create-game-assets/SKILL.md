@@ -209,4 +209,4 @@ Last verified: 2026-11-30.
   development and shipped) from live-generated content (made while the game runs, which also
   needs a description of guardrails); AI tools used only for efficiency are not its focus
   (https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
-- Import settings in `references/raster-pipeline.md` target Unity 6.3 LTS.
+- Import settings in `references/raster-pipeline.md` use names from Unity 6; older versions may label a few fields differently.

@@ -1,7 +1,7 @@
 ---
 name: unity-animation
 description: >
-  Unity 6.3 LTS character animation with the Animator (Mecanim): states and transitions, blend
+  Unity character animation with the Animator (Mecanim): states and transitions, blend
   trees, Avatar Mask layers, root motion and humanoid IK. Use for SetTrigger wiring, a transition
   that lags or never fires, sliding root motion, or an upper-body layer overriding the legs. Not
   for AI state machines (`game-ai`) or juice and tweens (`game-feel`).
@@ -9,8 +9,7 @@ description: >
 
 # Unity Animation (Animator / Mecanim)
 
-Control animation state with the `Animator` and Animator Controllers in Unity 6.3 LTS
-(6000.3): parameters, transitions, blend trees, layers and humanoid IK. A `.controller` file is
+Control animation state with the `Animator` and Animator Controllers: parameters, transitions, blend trees, layers and humanoid IK. A `.controller` file is
 text YAML, so you can read its parameters and states without the Editor, and build one from
 editor code instead of the Animator window.
 
@@ -177,7 +176,7 @@ public static class BuildLocomotionController
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11.
 
 - `AnimatorControllerParameterType` values (Float 1, Int 3, Bool 4, Trigger 9) and the editor
   API in pattern 3 (`CreateAnimatorControllerAtPath`, `AddParameter`, `AddState`,

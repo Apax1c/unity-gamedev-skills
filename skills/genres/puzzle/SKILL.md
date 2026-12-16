@@ -287,7 +287,6 @@ public class BoardView : MonoBehaviour
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - 2048 spawn odds: `Math.random() < 0.9 ? 2 : 4` in
   https://github.com/gabrielecirulli/2048/blob/master/js/game_manager.js.
 - Simon Tatham's Mines "Ensure solubility" option, on by default:

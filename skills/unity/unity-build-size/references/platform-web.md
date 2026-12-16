@@ -1,7 +1,7 @@
 # Web (WebGL / WebGPU) builds
 
 Read this when the target is a browser: itch.io, a game portal, your own site. Pass
-`--platform WebGL` to the checker. Checked against the Unity 6000.3 manual (2026-11).
+`--platform WebGL` to the checker. Checked against the Unity 6 manual (2026-11).
 
 ## What is limited
 

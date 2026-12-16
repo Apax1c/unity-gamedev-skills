@@ -164,7 +164,6 @@ use `Mathf.FloorToInt(x + 0.5f)`.
 
 ## Version notes
 
-- Written for Unity 6.3 LTS.
 - League of Legends armor multiplier 100 / (100 + armor) and linear effective HP:
   https://wiki.leagueoflegends.com/en-us/Armor.
 - Pokemon experience groups (Medium Fast = n^3, 1,000,000 XP at level 100):
