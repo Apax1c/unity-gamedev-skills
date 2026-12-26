@@ -14,7 +14,7 @@
       "strict": false,
       "category": "development",
       "license": "Apache-2.0",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "skills": [
         "./skills/disciplines/ai-behavior-trees-utility-ai",
         "./skills/disciplines/audio-design",
@@ -67,7 +67,7 @@
       "strict": false,
       "category": "development",
       "license": "Apache-2.0",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "skills": [
         "./skills/disciplines/ai-behavior-trees-utility-ai",
         "./skills/disciplines/audio-design",

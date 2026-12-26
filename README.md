@@ -60,14 +60,18 @@ claude plugin uninstall unity-gamedev@unity-gamedev-skills
 
 ## Use
 
-Describe the task and the agent picks a skill:
+Describe the task. The router takes it first, sizes it and picks the skills:
 
 - "The jump feels floaty, add coyote time and a jump buffer"
 - "Make an inventory with stats for my RPG that survives a restart"
 - "The game drops to 30 FPS on Android"
 - "Our APK is 400 MB, what can we do?"
 
-For a large task, or when you do not know where to start, call the router: `/unity-gamedev:unity-router`.
+Claude chooses skills by their descriptions, so this is very likely but not guaranteed. To be sure, call the router yourself (`/unity-gamedev:unity-router`) or add a line to the game's `CLAUDE.md`:
+
+```markdown
+Start every new Unity task with the `unity-gamedev:unity-router` skill, before other skills and before reading code.
+```
 
 ### Large tasks
 

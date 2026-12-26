@@ -1,12 +1,13 @@
 ---
 name: unity-router
 description: >
-  Starting point for Unity game development: reads the project's Unity version, render pipeline, input
-  system, packages and project map, then picks the few skills that fit. For a large task it directs the
-  work: plans it, shows the plan, then runs design, implementation, review and docs agents with a model
-  and effort chosen per step. Use to make a Unity game, for a feature or request that spans several
-  systems, when asked to plan or use agents, or when unsure which gamedev skill applies. Not for a task
-  that one skill clearly owns: load that skill directly.
+  The director for work in a Unity project. Load it FIRST for every new Unity task or question, small ones
+  included (a bug, "my OnTriggerEnter never fires", a floaty jump, one script, a build problem), before any
+  other Unity or gamedev skill and before reading or editing code, even when one skill clearly fits. It
+  reads the project's Unity version, packages and project map, sizes the task and picks the few skills that
+  fit. Small work it does in the session; for a large task it shows a plan, then runs design,
+  implementation, review and docs agents. Not for a follow-up to a task it already directs, not inside an
+  agent that was given a brief, and not for work outside Unity.
 ---
 
 # Unity Router
@@ -16,11 +17,11 @@ delegate to agents, check. This skill gives no Unity code.
 
 ## When to use
 
-- "Make a game", a feature that touches several systems (inventory, boss fight, shop), a vague complaint
-  ("the game feels bad"), or a genre name.
+- Every new task or question in a Unity project, from "my `OnTriggerEnter` never fires" to "make a game".
+  When one skill clearly owns the request, routing is short: check the versions, load that skill, work.
 
-**When not to use:** one skill clearly owns the request ("my `OnTriggerEnter` never fires" is
-`unity-physics`). Do not run the router again on every turn, only when the task changes.
+**When not to use:** a follow-up to the task in hand (run the router again only when the task changes);
+inside an agent, whose brief already names its skills; work outside Unity.
 
 ## Workflow
 
@@ -44,8 +45,8 @@ delegate to agents, check. This skill gives no Unity code.
      the agents, their model and effort and the checks, wait for a yes, then run it to the end: design and
      searches in parallel, implementation steps one at a time, review, docs, report.
 
-   Pick the smaller size when unsure. Without agents (another tool than
-   Claude Code), do the same steps here, in the same order.
+   Pick the smaller size when unsure. Without agents (another tool than Claude Code), do the same steps
+   here, in the same order.
 7. **Then execute:** write the code here or hand it to agents. If ponytail is installed, it starts here and
    not earlier (below).
 

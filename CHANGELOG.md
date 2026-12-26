@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-26)
+
+- **The router takes every new Unity task first**, small ones included. Before, a task that one skill clearly owned went straight to that skill, without sizing and without ponytail. Small work is still done in the session, without agents. The README has a `CLAUDE.md` line for projects that want to be sure.
+- Tried with plain requests on a small throwaway project, one run each: 1.3.0 loaded the router in 0 of 4, 1.4.0 in 6 of 6, and not for a request outside Unity. The same four requests cost about a quarter more with the router.
+
 ## 1.3.0 (2026-12-26)
 
 - **The router works with the ponytail plugin** (optional). The director analyses, sizes and plans without it. Ponytail starts only when code is written: the session loads it before its first edit, or an implementer agent loads it at the level in its brief (`full`, `lite` or `ultra`). A level the user sets wins, and so do the project map and the pack's Unity checks.
