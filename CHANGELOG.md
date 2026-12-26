@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 (2026-12-26)
+
+- **Installing through Claude:** the README has a text to paste into Claude Code. Claude installs the pack, then asks whether to add ponytail and turn off its automatic start. It adds nothing without a yes.
+- The README also covers adding ponytail by hand and a team setup that turns off its automatic start for one game only.
+- No changes to the skills or agents.
+
 ## 1.4.0 (2026-12-26)
 
 - **The router takes every new Unity task first**, small ones included. Before, a task that one skill clearly owned went straight to that skill, without sizing and without ponytail. Small work is still done in the session, without agents. The README has a `CLAUDE.md` line for projects that want to be sure.

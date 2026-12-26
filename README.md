@@ -8,7 +8,32 @@ Agent skills for Claude Code, Codex, Cursor and other AI coding agents, made **o
 
 ## Install
 
-### Claude Code
+### Let Claude do it
+
+Paste this into Claude Code:
+
+```text
+Install the Unity skills pack for me. Read https://raw.githubusercontent.com/Apax1c/unity-gamedev-skills/main/README.md and follow its section "Steps for Claude". Ask me before you install anything besides the pack.
+```
+
+It installs the pack, then asks whether you also want [ponytail](#with-ponytail), set up so that the router controls it.
+
+<details>
+<summary><b>Steps for Claude</b></summary>
+
+1. Run `claude plugin list`. If neither `unity-gamedev` nor `unity-gamedev-core` is installed, install `unity-gamedev` with the two commands under "By hand".
+2. Ask the user whether to add ponytail too, and wait for the answer. Tell them:
+   - it is an optional plugin by another author that keeps code changes small; the pack works without it;
+   - it runs its own hooks, which read every prompt;
+   - the setup turns off its automatic start in **all** projects, so the router starts it only when Unity code is written. Elsewhere they can type `/ponytail full`.
+
+   If ponytail is already installed, ask only about turning off its automatic start.
+3. Only after a yes, run the commands under "Add ponytail" that are still needed. Then add `"PONYTAIL_DEFAULT_MODE": "off"` to `env` in the user's `~/.claude/settings.json`. Keep everything else in that file. If the variable already has another value, ask before changing it.
+4. Run `claude plugin list` again, report what was installed and changed, and tell the user to start a new session.
+
+</details>
+
+### By hand
 
 ```shell
 claude plugin marketplace add Apax1c/unity-gamedev-skills
@@ -27,6 +52,28 @@ Start a new session afterwards. `unity-gamedev:unity-router`, `unity-gamedev:pla
 
 Install **one** of the two, or the skills are listed twice. The full set adds roughly 4,800 tokens of skill and agent descriptions to every session, the core set about 3,500.
 
+### Add ponytail (optional)
+
+The pack works well with [ponytail](https://github.com/DietrichGebert/ponytail), a plugin by another author that keeps code changes small. [What it does here](#with-ponytail).
+
+```shell
+claude plugin marketplace add DietrichGebert/ponytail
+```
+
+```shell
+claude plugin install ponytail@ponytail
+```
+
+The installer mentions options that are not set. You can leave them empty.
+
+Then stop it from starting on its own, so that the router starts it only when code is written. Add this to `~/.claude/settings.json`, next to what is already there:
+
+```json
+{ "env": { "PONYTAIL_DEFAULT_MODE": "off" } }
+```
+
+This applies to all your projects. Outside the router, type `/ponytail full` when you want it.
+
 ### For a whole team, through the game's repository
 
 Add this to the project's `.claude/settings.json`. Claude Code then offers the plugin to everyone who opens and trusts the project:
@@ -37,6 +84,22 @@ Add this to the project's `.claude/settings.json`. Claude Code then offers the p
     "unity-gamedev-skills": { "source": { "source": "github", "repo": "Apax1c/unity-gamedev-skills" } }
   },
   "enabledPlugins": { "unity-gamedev@unity-gamedev-skills": true }
+}
+```
+
+With ponytail, set up for this game only:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "unity-gamedev-skills": { "source": { "source": "github", "repo": "Apax1c/unity-gamedev-skills" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
+  },
+  "enabledPlugins": {
+    "unity-gamedev@unity-gamedev-skills": true,
+    "ponytail@ponytail": true
+  },
+  "env": { "PONYTAIL_DEFAULT_MODE": "off" }
 }
 ```
 
@@ -93,15 +156,15 @@ The defaults are only a starting point: the router picks the model and effort fo
 
 ### With ponytail
 
-If you also use the [ponytail](https://github.com/DietrichGebert/ponytail) plugin, the router uses it only while code is written. The director reads the task, sizes it and plans without ponytail. Then whoever writes the code, the session itself or an implementer agent, loads ponytail at the level the router picked: `full` for bugs and small features, `lite` for new mechanics and agreed designs, `ultra` for cleanups. Design, review and docs run without it. A level you set yourself wins.
+If you [added ponytail](#add-ponytail-optional), the router uses it only while code is written. The director reads the task, sizes it and plans without it. Then whoever writes the code, the session itself or an implementer agent, loads ponytail at the level the router picked:
 
-Ponytail also starts on its own in every session. To leave it to the router, turn that off in `~/.claude/settings.json`:
+| The code is | Level |
+|---|---|
+| a bug, a tweak, one script, a small feature, a prototype | `full` |
+| a new mechanic, game feel, an agreed design | `lite` |
+| a cleanup of over-engineered code | `ultra` |
 
-```json
-{ "env": { "PONYTAIL_DEFAULT_MODE": "off" } }
-```
-
-Sessions that do not use the router then have no ponytail until you type `/ponytail full`. Ponytail is optional: without it nothing changes.
+Design, review and docs run without ponytail. A level you set yourself (`/ponytail lite`) wins. Without ponytail nothing changes.
 
 ### The project map
 
