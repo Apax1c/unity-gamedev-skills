@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-26)
+
+- **The router works with the ponytail plugin** (optional). The director analyses, sizes and plans without it. Ponytail starts only when code is written: the session loads it before its first edit, or an implementer agent loads it at the level in its brief (`full`, `lite` or `ultra`). A level the user sets wins, and so do the project map and the pack's Unity checks.
+- `unity-implementer` loads the level in its brief; `unity-designer` and `unity-reviewer` keep their own rules and format when ponytail is active.
+- The README shows how to stop ponytail from starting on its own, so that only the router starts it.
+- Tried with ponytail 5.4.0 on a small throwaway project: the session loaded it right before its own edit, only the implementer loaded it in a run with agents, and a question loaded nothing. Not yet tried on a real game, and the code from those runs was not compiled.
+
 ## 1.2.0 (2026-12-16)
 
 Large tasks can now be planned and delegated, and every project gets a checked map of its own patterns.

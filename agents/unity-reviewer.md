@@ -39,4 +39,5 @@ Good: one or two lines on what is right, so it is kept.
 Not checked: what you could not verify (did not compile, no tests ran).
 ```
 
+Ponytail rules, if you were given any, do not change this format or lower a severity.
 Report only what you can point to in the code. No style preferences the project does not have.

@@ -47,6 +47,7 @@ way that changes the plan (section 7).
 
 ```
 Task: <one line>        Size: Large        Map: <found, checked | updated | missing>
+Ponytail: step 3 lite, step 4 full        (only if it is installed; only steps that write code)
 1. Design         unity-designer       sonnet/medium   skills: platformer, game-feel
 2. Explore        Explore              haiku/low       find: current dash, input actions   (with 1)
 3. Implement A    unity-implementer    <session>/high  skills: unity-physics   files: Player/*
@@ -68,6 +69,10 @@ on each other. Two or three steps is normal; more than five means the task shoul
 - Every brief is self-contained: the goal, the design (paste the designer's result, do not summarize it
   away), the files to touch, the map's path, the skills to load (from the routing tables), what done looks
   like, and what not to touch. An agent has none of this conversation.
+- If ponytail is installed, the brief of each `unity-implementer` has a line with the level from the router's
+  table: `Ponytail: lite. Load the skill ponytail:ponytail with this level before you write code.` Briefs for
+  design, search, review, the map and docs do not mention it. The plan itself is made without ponytail: size,
+  agents and checks come from this file.
 - After each implementer, read its report and look at the diff yourself before the next step. Compile
   errors are fixed before going on.
 - Review: give the reviewer the brief, the design and the diff range. Return CRITICAL and MAJOR findings

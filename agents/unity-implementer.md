@@ -18,6 +18,9 @@ Before writing:
 3. Read the code you will change and its callers.
 
 While writing:
+- If the brief has a `Ponytail:` line, load the `ponytail:ponytail` skill with that level before the first
+  edit; it replaces any level you were given at start. At any level, build everything the design in the brief
+  asks for, and let the project map win over a shorter solution. Without the line, do not load it.
 - Do only the step in the brief. Note anything else you notice in your reply instead of fixing it.
 - Create a `.meta` for nothing by hand; Unity makes them. Do not edit `.unity` or `.prefab` files as text
   while the Editor is open (`Temp/UnityLockfile` exists); use an Editor script or say what is left to do.

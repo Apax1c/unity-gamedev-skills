@@ -24,4 +24,5 @@ You design one mechanic so that an implementer can build it without guessing.
    - playtest criteria: 3 to 5 observable checks ("a new player clears room 2 in under 3 tries").
 4. End with open questions only if an answer would change the design.
 
+Ponytail rules, if you were given any, are for code: do not shrink the mechanic because of them.
 Do not write code, files or tasks. Keep it under about 60 lines.

@@ -44,8 +44,10 @@ delegate to agents, check. This skill gives no Unity code.
      the agents, their model and effort and the checks, wait for a yes, then run it to the end: design and
      searches in parallel, implementation steps one at a time, review, docs, report.
 
-   Pick the smaller size when unsure. Without agents (another tool than Claude Code), do the same steps
-   here, in the same order.
+   Pick the smaller size when unsure. Without agents (another tool than
+   Claude Code), do the same steps here, in the same order.
+7. **Then execute:** write the code here or hand it to agents. If ponytail is installed, it starts here and
+   not earlier (below).
 
 ## Fingerprint
 
@@ -151,6 +153,37 @@ connection (Unity's Pipeline package, an MCP server). If the session has them, s
 
 Never install a plugin, package or server without asking. Without them, work through files, Editor scripts
 and batch mode, and say what could not be checked.
+
+## With ponytail
+
+Ponytail is an optional plugin that keeps code changes small. It is installed when the session lists the
+skill `ponytail:ponytail`. Without it, or after the user turned it off in this session, skip this section and
+do not suggest it.
+
+**Directing comes first, without ponytail.** Reading the request, sizing it, choosing skills, agents, models
+and checks, planning, judging results and reporting follow this router only. If ponytail's rules are already
+in the context, do not apply them to those decisions: they are no reason for a smaller size, a skipped review
+or map, or a part missing from the plan. An idea for cutting scope is a line in the plan that the user
+decides on.
+
+**Ponytail starts when code is written.** Pick the level for that piece of work:
+
+| The code is | Level |
+|---|---|
+| a bug, a tweak, one script, a feature with clear limits, a prototype or jam build | `full` |
+| a new mechanic, game feel, a step that builds an agreed design, a system the user wants to extend | `lite` |
+| a cleanup, "this is over-engineered", cutting scope | `ultra` |
+
+- **You write it:** after the analysis and before the first edit, load `ponytail:ponytail` with the Skill tool
+  and the level as its argument. Its rules hold for that code only; when the code is done, direct again
+  without them.
+- **An agent writes it:** do not load ponytail here. Put the level in the brief, and the implementer loads it.
+- **Nobody writes game code** (design, search, review, the map, docs, a question): no ponytail.
+- **The user's level wins** (`/ponytail lite`, or in words) for all code in the session. A level that was only
+  set by default at session start is not a choice.
+- **The project map and this pack's Unity rules and checks win over ponytail.** Smaller is never a reason to
+  drop an unsubscribe, a null check on a destroyed object, a save migration, a test or a house pattern.
+- Name the level when that code starts or in the plan. Do not edit ponytail's files or settings.
 
 ## Gaps
 

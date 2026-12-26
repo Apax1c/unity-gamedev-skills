@@ -87,6 +87,18 @@ The router sizes each task. A bug or a single script is done in the session with
 
 The defaults are only a starting point: the router picks the model and effort for each call by how hard that step is, and never a stronger model than the session's unless you ask. Each agent starts fresh and re-reads the project, so the full cycle costs noticeably more tokens than one session; the router keeps it for work that needs it. You can also ask for it ("plan this and use agents") or call an agent yourself (`@agent-unity-gamedev:unity-reviewer`). Agents exist only in Claude Code; in other tools the router runs the same steps in one session.
 
+### With ponytail
+
+If you also use the [ponytail](https://github.com/DietrichGebert/ponytail) plugin, the router uses it only while code is written. The director reads the task, sizes it and plans without ponytail. Then whoever writes the code, the session itself or an implementer agent, loads ponytail at the level the router picked: `full` for bugs and small features, `lite` for new mechanics and agreed designs, `ultra` for cleanups. Design, review and docs run without it. A level you set yourself wins.
+
+Ponytail also starts on its own in every session. To leave it to the router, turn that off in `~/.claude/settings.json`:
+
+```json
+{ "env": { "PONYTAIL_DEFAULT_MODE": "off" } }
+```
+
+Sessions that do not use the router then have no ponytail until you type `/ponytail full`. Ponytail is optional: without it nothing changes.
+
 ### The project map
 
 `unity-project-map` reads the code and writes one short file with the project's version, packages, assemblies and the patterns new code must follow (event bus, spawning, audio, tweens, services, naming), each with a real `path:line`. Its script checks that every class, member and path named in the map exists in the code, so the map cannot quietly drift. It also checks a `CLAUDE.md` or a project's own skills: "check our project skills against the code".
